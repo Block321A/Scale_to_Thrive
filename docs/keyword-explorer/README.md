@@ -1,8 +1,8 @@
 # Keyword Explorer — requirements & references
 
-**Status: collecting requirements. Nothing is built yet.** The owner will add more
-detail about the questions it asks and the results it returns before the build starts.
-Append new material under "Additions" below; don't rewrite earlier sections.
+**Status: stages 1 and 2 are built and published (see Addition 8). Stage 3 references are being
+collected (Addition 9) and are not built yet.** Append new material under "Additions" below;
+don't rewrite earlier sections.
 
 ## Goal
 
@@ -864,3 +864,153 @@ failed-step retry, stage 2 in both modes, filters, sorting, CSV copy and downloa
 width. **Not verified:** real calls to Claude from the published page (the consent prompt and real
 replies), and real Ahrefs exports (the CSV test used a synthetic UTF-16 tab-separated file; CPC units in
 real exports are assumed to be USD).
+
+### Addition 9 — Stage 3: SEO strategy (references 22 to 26)
+
+Owner note: "final steps you need to add-on, save it in references." Same ChatGPT conversation, after
+stage 2. **Not built yet.** The screenshots stop part-way through section 4, so Stage 3 is only partly
+captured.
+
+References: [`22`](references/22-chatgpt-stage3-header-and-filtering-methodology.webp) (header, section 1),
+[`23`](references/23-chatgpt-stage3-top-20-targets.webp) (section 2),
+[`24`](references/24-chatgpt-stage3-parent-topics.webp) (section 3),
+[`25`](references/25-chatgpt-stage3-cluster-mapping.webp) (section 3 detail),
+[`26`](references/26-chatgpt-stage3-cannibalization.webp) (section 4).
+
+#### Stage 3 section outline (as known)
+
+| # | Section | Captured |
+|---|---------|----------|
+| – | Header: "Stage 3 – Scale to Thrive SEO Strategy", subtitle, badges, objective | yes |
+| 1 | Filtering methodology | yes |
+| 2 | Top 20 keyword targets – filtered database | rows 1–15 |
+| 3 | Parent topics and keyword clustering, then detailed primary and secondary mapping | table, clusters 1–2 (2 cut off) |
+| 4 | Keyword cannibalization analysis | risks table; "Proposed cannibalization control" block not visible |
+| 5+ | unknown (the subtitle promises "content-gap analysis") | no |
+
+#### Header
+
+Title **"Stage 3 – Scale to Thrive SEO Strategy"**, subtitle **"Low-KD keyword targeting and content-gap
+analysis"**. Three pills: green **Low-KD first**, blue **India + Worldwide**, grey **60 existing keywords**.
+Then: "**Primary objective:** Build organic brand visibility for Scale to Thrive while attracting relevant
+students, graduates and aspiring IT professionals." and "This stage converts the previous 60-keyword
+database into an actionable SEO targeting strategy."
+
+The **"Low-KD first"** pill implies the user chose a strategy before this stage. No screenshot shows that
+choice (see open questions).
+
+#### 1. Filtering methodology
+
+"I'll prioritize keywords using these criteria:" Table **Parameter | Target**:
+
+| Parameter | Target |
+|-----------|--------|
+| Estimated KD | 0–35 initially |
+| Search volume | Any volume, including long-tail |
+| Search intent | Informational and relevant commercial |
+| Brand relevance | High |
+| Competition | Prefer specific, underserved queries |
+| Geography | India + worldwide |
+
+Then: "One important distinction: a low KD estimate does not guarantee an easy ranking. Google competition
+depends on the actual SERP, domain authority, content quality, topical authority and search intent."
+A further note begins "Also, because the website URL is not available, the cannibalization checks below
+are proposed keyword-…" and is cut off. It says the checks work from keywords, not from a real site.
+
+#### 2. Top 20 keyword targets – filtered database
+
+Note: "All search volumes, KD and CPC figures are estimates carried forward from Stage 2. Global volume
+includes India. Opportunity scores are analyst-assigned." Columns: **# | Primary keyword | India SV |
+Global SV | KD est. | CPC est. | Intent | Score**. Rows 1–15 are visible (16–20 are not):
+
+| # | Primary keyword | India SV | Global SV | KD est. | CPC est. | Intent | Score |
+|---|-----------------|----------|-----------|---------|----------|--------|-------|
+| 1 | scale to thrive | 0–10 | 0–10 | 0–5 | $0.05–0.30 | Nav | 95 |
+| 2 | scale to thrive program | 0–10 | 0–10 | 0–5 | $0.05–0.30 | Nav | 94 |
+| 3 | scale to thrive training | 0–10 | 0–10 | 0–5 | $0.10–0.50 | Comm | 93 |
+| 4 | scale to thrive IT program | 0–10 | 0–10 | 0–5 | $0.10–0.50 | Comm | 92 |
+| 5 | Python and Linux course | 10–100 | 100–1K | 20–35 | $0.30–1.50 | Comm | 91 |
+| 6 | Python basics for IT jobs | 10–100 | 100–1K | 20–35 | $0.20–1.00 | Info | 90 |
+| 7 | Python practical training | 10–100 | 100–1K | 20–35 | $0.30–1.50 | Comm | 89 |
+| 8 | Python automation engineer roadmap | 10–100 | 100–1K | 20–35 | $0.20–1.00 | Info | 89 |
+| 9 | hands-on IT training | 10–100 | 100–1K | 20–35 | $0.30–1.50 | Comm | 89 |
+| 10 | practical IT training for freshers | 10–100 | 100–1K | 20–35 | $0.30–1.50 | Comm | 88 |
+| 11 | Linux course for freshers | 10–100 | 100–1K | 20–35 | $0.30–1.50 | Comm | 88 |
+| 12 | junior system administrator skills | 10–100 | 100–1K | 20–35 | $0.20–1.00 | Info | 88 |
+| 13 | Python REST API project | 10–100 | 100–1K | 25–40 | $0.20–1.00 | Info | 88 |
+| 14 | IT course for non-IT graduates | 100–1K | 1K–10K | 25–40 | $0.30–1.50 | Comm | 87 |
+| 15 | Linux automation for beginners | 10–100 (partly hidden) | 100–1K | 20–35 | $0.20–1.00 | Info | 87 |
+
+Branded terms sit at the top, with a note (partly cut off) that they are fine from a competition view but
+"won't necessarily bring new visitors until people know the brand." The table is a **selection from the
+60-keyword database** (the badge says "60 existing keywords"), using KD around 0–35 and brand relevance.
+The numbers differ in places from stage 1 and 2 for the same keyword (for example "Python and Linux course"
+was KD `25–45` earlier, `20–35` here), which is the drift already noted in Addition 6.
+
+#### 3. Parent topics and keyword clustering
+
+"The 20 priority keywords should be organized into six parent topics." Table **Parent topic | Primary
+keyword | Secondary keywords | Recommended content**:
+
+| Parent topic | Primary keyword | Secondary keywords | Recommended content |
+|--------------|-----------------|--------------------|---------------------|
+| Brand identity | Scale to Thrive | Program, training, IT program | Brand landing page |
+| Fresher training | Practical IT training for freshers | Hands-on IT training, industry-ready training | Program page |
+| Python + Linux | Python and Linux course | Python basics for IT jobs, Python practical training | Curriculum page |
+| Linux automation | Linux course for freshers | Linux automation, Shell scripting | Linux learning page |
+| Career development | IT career roadmap for freshers | Python automation engineer roadmap, junior sysadmin skills | Career roadmap |
+| Practical projects | Python REST API project | Python Linux automation | Project tutorials |
+
+**Detailed primary and secondary keyword mapping.** Lead-in: "This is the proposed hierarchy. A secondary
+keyword should support the primary topic rather than automatically receive a separate page." Then one
+bordered card per cluster, each with a title, a green pill saying how many pages it gets, the primary
+keyword in code formatting, and a bulleted secondary list:
+
+- **Cluster 1 – Scale to Thrive brand** (pill: *One landing page*). Primary: `scale to thrive`. Secondary:
+  scale to thrive program · training · IT program · for freshers · course · curriculum.
+- **Cluster 2 – Practical IT training** (pill: *One core landing page*). Primary: `practical IT training
+  for freshers`. Secondary starts: hands-on IT training · industry ready training for freshers · … (cut off).
+- Clusters 3 to 6: not captured.
+
+#### 4. Keyword cannibalization analysis
+
+"This is one of the most important parts of Stage 3." Definition: "Keyword cannibalization happens when
+multiple pages on the same website compete for essentially the same search intent." Table **Potential
+cannibalization risks**, columns **Page A | Page B | Risk | Recommended action**:
+
+| Page A | Page B | Risk | Recommended action |
+|--------|--------|------|--------------------|
+| Python course | Python practical training | High | Combine into one Python landing page |
+| IT training for freshers | Practical IT training for freshers | High | Use one primary landing page |
+| Scale to Thrive course | Scale to Thrive training | High | One branded program page |
+| Linux course | Linux training for beginners | High | Consolidate unless SERPs differ |
+| Linux automation | Shell scripting course | Medium | Separate only with distinct learning objectives |
+| IT career roadmap | Python automation roadmap | Medium | General career page + focused role guide |
+| Python projects | Python REST API project | Low–Medium | Parent projects page + dedicated tutorial |
+
+Next heading: **"Proposed cannibalization control"**, followed by a code block labelled "Plain text" with
+copy and wrap icons. Its contents are not visible.
+
+#### What Stage 3 adds, and how it could be built (interpretation, to confirm)
+
+- **Most of it can come from data the app already has.** The top 20 is a filter and sort of the stage 2
+  database (KD up to about 35, high brand relevance, ordered by Score). That can be calculated in the page
+  at no Claude cost. Parent topics, the keyword hierarchy, cannibalization risks and any content-gap
+  analysis need Claude, probably 1 or 2 more calls.
+- **New tables:** methodology (Parameter | Target), top 20 (Score-ranked), parent topics (4 columns),
+  per-cluster primary/secondary cards with a pages-per-cluster pill, cannibalization risks (4 columns,
+  Risk as a coloured level), and a copyable plain-text control block.
+- **Keep the proposed-not-audited wording.** Cannibalization is checked between proposed pages, since no
+  website URL was given. If a URL is supplied, the app still cannot crawl it.
+- **Estimates should stay stable across all three stages.** Stage 3 is a selection from stage 2, so it
+  should reuse the same numbers rather than ask Claude to restate them.
+- **The usage text must change.** "About 7 calls per full run" would become about 9 with Stage 3.
+
+#### Open questions
+
+1. **How is Stage 3 started, and where does "Low-KD first" come from?** The badge suggests a choice made
+   after stage 2, probably in the part of stage 2 after "My recommendation" (cut off in reference 21).
+   Please send the screenshot of the end of stage 2 and any form that follows it.
+2. **What comes after "Proposed cannibalization control"?** The subtitle mentions content-gap analysis,
+   which has not appeared yet. Please send the rest of Stage 3, including its ending.
+3. **Rows 16–20 of the top 20, cluster 2's secondary list, and clusters 3–6** are not captured.
