@@ -826,3 +826,41 @@ reference 21, so **the recommendation itself, and anything after it, is not capt
   and derive every section from it (see the stability note in Addition 6).
 - **Still missing from the references:** cluster C table; clusters D–F; stage 2 section 3
   (title and first two items); the text of "My recommendation"; anything after it.
+
+### Addition 8 — the build
+
+**Published artifact:** https://claude.ai/artifact/P9qNugevXXYMYgao9UM7fB (private to the owner).
+**Source:** `docs/keyword-explorer/app/` (`index.html`, `styles.css`, `js/`). Republish from there.
+Declared capabilities: `sample` (ask Claude) and `downloads` (CSV save).
+
+**Design.** Layout patterns follow the structure of the Fabric product page: sticky header, announcement
+strip, hero with the form on a green-to-blue gradient panel, alternating white and grey bands, bordered
+8px cards, 4px rectangular buttons, a tab row with a preview panel, an icon-row "How it works" list, a
+dark footer. The page fetch returned structure only (no colours or fonts), so type and colour use
+Segoe UI with an Open Sans fallback and Fluent-style blues. No Microsoft names, logos or imagery are used.
+Light and dark themes are both defined.
+
+**Flow as built.**
+1. Form 1: the four numbered questions, plus an optional "About your site" box (prefilled for Scale to
+   Thrive, because Claude cannot look a site up).
+2. Stage 1: 3 Claude calls (competitors; five clusters of six keywords; shortlist, structure, content plan,
+   India vs worldwide, priorities, title and meta). Each step shows live progress and a Stop button.
+3. Form 2: website URL, target market priority (only when geography is India + Worldwide), keyword data
+   source (estimated, or upload an Ahrefs CSV).
+4. Stage 2: estimated mode is 4 calls (SERP validation; two expansions to 60 keywords in six clusters; URL
+   map, roadmap, KPIs, recommendation). CSV mode is 3 or 4 calls (the file's numbers are kept as exported).
+   The final priority list, India/worldwide effort split and final assessment tiles are computed in the page.
+
+**Decisions made while building (change any of them).**
+- The main table has the nine requested columns plus Score and P1–P4 priority.
+- "Keyword difficulty: All levels" and "Search volume: All levels" became client-side filters on the stage 2
+  database (with intent, priority and keyword search), since no filter step was seen in the references.
+- The same keyword keeps one set of numbers across stages: stage 2 only adds new keywords.
+- Competitor and SERP validation is labelled "Claude's knowledge" because Claude cannot browse.
+- Saved runs live in this browser's localStorage. Sample report and saved runs use no Claude calls.
+
+**Verified:** a browser test with a stand-in for Claude covered the full run (7 calls plus a retry), the
+failed-step retry, stage 2 in both modes, filters, sorting, CSV copy and download, saved runs and a mobile
+width. **Not verified:** real calls to Claude from the published page (the consent prompt and real
+replies), and real Ahrefs exports (the CSV test used a synthetic UTF-16 tab-separated file; CPC units in
+real exports are assumed to be USD).

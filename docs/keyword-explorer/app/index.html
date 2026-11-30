@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" data-scroll="#top" aria-label="Keyword Explorer, top of page">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-name">Keyword Explorer</span>
+    </a>
+    <nav class="main-nav" aria-label="Page sections">
+      <a href="#intake-card" data-scroll="#intake-card">Explore</a>
+      <a href="#report-slot" data-scroll="#report-slot" data-nav="report" hidden>Report</a>
+      <a href="#what" data-scroll="#what">What you get</a>
+      <a href="#how" data-scroll="#how">How it works</a>
+      <a href="#saved-slot" data-scroll="#saved-slot" data-nav="saved" hidden>Saved runs</a>
+    </nav>
+    <div class="header-actions">
+      <span class="status status-checking" id="claude-status"><span class="status-dot"></span><span class="status-text">Checking Claude…</span></span>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="sample">View sample report</button>
+      <button type="button" class="btn btn-primary btn-sm" data-action="start">Start exploring</button>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap strip-inner">
+    <p>Every metric is an estimate written by Claude until you upload an Ahrefs export. Each live run uses your Claude usage.</p>
+    <a class="link" href="#how" data-scroll="#how">How usage works</a>
+  </div>
+</div>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Scale to Thrive · SEO research</p>
+        <h1>Keyword Explorer</h1>
+        <p class="lead">Research the keywords worth ranking for, one step at a time.</p>
+        <p class="sub">Answer four questions. Claude studies the competition, groups and scores keywords, then plans the pages, content and 90 days of work to go after them.</p>
+        <ul class="ticks">
+          <li>Nine Ahrefs-style columns for every keyword</li>
+          <li>Two stages: an overview, then a 60-keyword database</li>
+          <li>Upload an Ahrefs CSV to replace estimates with your data</li>
+        </ul>
+        <div class="hero-cta">
+          <button type="button" class="btn btn-primary btn-lg" data-action="start">Start Keyword Exploration</button>
+          <button type="button" class="btn btn-secondary btn-lg" data-action="sample">View sample report</button>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <div class="intake-card" id="intake-card">
+          <div id="intake-slot"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-alt report-band" id="report-slot" hidden aria-label="Report"></section>
+
+  <section class="band" id="what">
+    <div class="wrap">
+      <p class="eyebrow">What you get</p>
+      <h2>Every table in the report</h2>
+      <p class="section-lead">The keyword table carries all nine metrics plus a score and a priority class. Around it sit the plan, the page map and the roadmap.</p>
+      <div id="preview-slot"></div>
+    </div>
+  </section>
+
+  <section class="band band-alt" id="how">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2>Two stages, one question at a time</h2>
+      <div class="how-grid">
+        <ol class="how-list">
+          <li><span class="how-ico" data-icon="list"></span><div><h3>Answer four questions</h3><p>Seed keyword, target geography, website type and primary objective. A few lines about your site make the results far more relevant.</p></div></li>
+          <li><span class="how-ico" data-icon="layers"></span><div><h3>Stage 1: the overview</h3><p>Three calls to Claude produce the competitor landscape, five clusters with every metric, a top-10 shortlist, site structure, content plan and on-page priorities.</p></div></li>
+          <li><span class="how-ico" data-icon="upload"></span><div><h3>Choose your data</h3><p>Continue with estimates, or upload an Ahrefs CSV so volume, KD, CPC, global volume and traffic potential come from your own export.</p></div></li>
+          <li><span class="how-ico" data-icon="chart"></span><div><h3>Stage 2: the database</h3><p>Sixty keywords in six clusters with a score and a priority class, then a URL map, a 90-day roadmap, the KPIs to track and a final assessment.</p></div></li>
+          <li><span class="how-ico" data-icon="download"></span><div><h3>Keep the results</h3><p>Sort and filter every table, copy or download the CSV, and reopen saved runs from this browser.</p></div></li>
+        </ol>
+        <aside class="usage" aria-labelledby="usage-h">
+          <h3 id="usage-h">Your Claude usage</h3>
+          <ul>
+            <li>Each live step is one call to Claude, made from this page on your account. A full run is about <strong>7 calls</strong>: 3 for stage 1 and 4 for stage 2 (3 or 4 if you upload a CSV).</li>
+            <li>Calls run one at a time. You can stop any step, and a failed step is never retried unless you press the button.</li>
+            <li>Repeating an identical call within five minutes replays the stored answer and costs nothing.</li>
+            <li>The sample report, saved runs, sorting, filtering and CSV export use <strong>no</strong> Claude calls.</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="saved-slot" hidden></section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>Keyword Explorer</strong> for Scale to Thrive.</p>
+    <p class="muted">Estimates are written by Claude from general knowledge, and Claude cannot browse the web. This tool is not affiliated with Ahrefs or Google, and a ranking is never promised.</p>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/core.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/sample-data.js"></script>
+<script src="js/pipeline.js"></script>
+<script>
+  // Icons for the static "How it works" rows use the same helper as the app.
+  document.querySelectorAll("[data-icon]").forEach(function (el) { el.append(KE.icon(el.getAttribute("data-icon"), 22)); });
+</script>
+<script src="js/app.js"></script>
+</body>
+</html>
