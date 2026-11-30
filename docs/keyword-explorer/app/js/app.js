@@ -33,9 +33,11 @@
       about: typeof prefs.about === "string" ? prefs.about : DEFAULT_ABOUT,
     },
     report: null,
-    steps: { s1: [], s2: [] },
+    steps: { s1: [], s2: [], s3: [] },
     running: null,
     s2Visible: false,
+    s3Visible: false,
+    f3: null,
     restored: false,
     csv: null,
     csvError: "",
@@ -202,6 +204,8 @@
     "s1-content": "Content plan", "s1-geo": "India vs worldwide", "s1-priorities": "On-page priorities", "s1-status": "Metric status",
     "next-stage": "Next stage", "s2-config": "Configuration", "s2-serp": "SERP validation", "s2-db": "Keyword database",
     "s2-top": "Priority list", "s2-map": "URL map", "s2-effort": "Targeting", "s2-roadmap": "90-day roadmap", "s2-kpis": "KPIs", "s2-final": "Final assessment",
+    "next-strategy": "Next stage", "s3-head": "Stage 3", "s3-method": "Methodology", "s3-top": "Top 20", "s3-topics": "Parent topics", "s3-cannibal": "Cannibalization",
+    "s3-competitors": "Competitors", "s3-gaps": "Content gaps", "s3-recs": "Recommendations", "s3-final": "PDF report",
   };
   const card = (id, eyebrow, title, ...kids) =>
     h("section", { class: "card", id }, h("header", { class: "card-head" }, h("p", { class: "eyebrow" }, eyebrow), h("h3", {}, title)), kids);
@@ -429,6 +433,184 @@
       callout("My recommendation:", report.s2.recommendation, "action"));
   }
 
+  /* ---------- stage 3 ---------- */
+  const RISK_CLS = { High: "prio-crit", Medium: "prio-high", "Low–Medium": "prio-med", Low: "prio-p4" };
+  const FOCUS_SUB = { lowkd: "Low-KD keyword targeting and content-gap analysis", volume: "Volume-led keyword targeting and content-gap analysis", balanced: "Balanced keyword targeting and content-gap analysis" };
+  function stage3Banner(r) {
+    const s3 = r.s3;
+    return h("section", { class: "card s3-banner", id: "s3-head" },
+      h("p", { class: "eyebrow" }, "Stage 3"),
+      h("h2", {}, "SEO strategy"),
+      h("p", { class: "lead-p" }, FOCUS_SUB[s3.focus] || FOCUS_SUB.lowkd),
+      h("div", { class: "badges" }, pill(KE.FOCUS[s3.focus].label, "count good"), pill(KE.GEOGRAPHY[r.ctx.geography], "count info"), pill(KE.allKeywords(r.s2.clusters).length + " existing keywords", "count")),
+      callout("Primary objective:", r.ctx.objective + " for “" + r.ctx.seed + "”, as chosen in the first form."),
+      para("This stage turns the keyword database into an actionable SEO targeting strategy.", "note"));
+  }
+  function secS3Method(r) {
+    return card("s3-method", "Stage 3 · Section 1", "Filtering methodology",
+      para("Keywords are prioritised using these criteria:", "note"),
+      simpleTable([{ label: "Parameter", render: (x) => x[0] }, { label: "Target", render: (x) => x[1] }], r.s3.method, "Filtering methodology"),
+      para("A low KD estimate does not guarantee an easy ranking. Google competition depends on the actual results page, domain authority, content quality, topical authority and search intent.", "caveat"));
+  }
+  function secS3Top(r) {
+    const fromFile = !!r.csvInfo;
+    return card("s3-top", "Stage 3 · Section 2", "Top 20 keyword targets",
+      para("Volumes, KD and CPC are carried forward from stage 2" + (fromFile ? " (from your Ahrefs export where the file gave them)" : " and are estimates") + ". Global volume includes India. Scores are Claude's assessment. This list is calculated in the page from the stage 2 database.", "note"),
+      legend(fromFile),
+      keywordTable("t3-top", r.s3.top));
+  }
+  function secS3Topics(r) {
+    const t = r.s3.topics;
+    return card("s3-topics", "Stage 3 · Section 3", "Parent topics and keyword clustering",
+      para("The " + r.s3.top.length + " priority keywords are organised into " + t.length + " parent topics.", "note"),
+      simpleTable([
+        { label: "Parent topic", key: "topic" }, { label: "Primary keyword", key: "primary" },
+        { label: "Secondary keywords", render: (x) => x.secondary.join(", ") }, { label: "Recommended content", key: "content" },
+      ], t, "Parent topics"),
+      h("h4", {}, "Detailed primary and secondary keyword mapping"),
+      para("This is the proposed hierarchy. A secondary keyword should support the primary topic rather than automatically receive a separate page.", "note"),
+      h("div", { class: "topic-grid" }, t.map((x, i) =>
+        h("div", { class: "topic" }, h("h5", {}, "Cluster " + (i + 1) + ": " + x.topic), pill(x.pages, "prio prio-p1"),
+          h("p", {}, "Primary: ", h("code", {}, x.primary)), h("p", { class: "muted small" }, "Secondary:"),
+          h("ul", {}, x.secondary.map((s) => h("li", {}, s)))))));
+  }
+  function secS3Cannibal(r) {
+    const c = r.s3.cannibal;
+    const btn = h("button", { type: "button", class: "btn btn-link", onclick: () => copyText(c.control, btn) }, "Copy");
+    return card("s3-cannibal", "Stage 3 · Section 4", "Keyword cannibalization analysis",
+      para("Keyword cannibalization happens when several pages on the same website compete for essentially the same search intent.", "note"),
+      h("h4", {}, "Potential cannibalization risks"),
+      simpleTable([
+        { label: "Page A", key: "a" }, { label: "Page B", key: "b" },
+        { label: "Risk", render: (x) => pill(x.risk, "prio " + (RISK_CLS[x.risk] || "")) }, { label: "Recommended action", key: "action" },
+      ], c.risks, "Cannibalization risks"),
+      h("div", { class: "copyblock" }, h("div", { class: "copyblock-head" }, h("strong", {}, "Proposed cannibalization control"), btn), h("pre", { class: "control" }, c.control)),
+      para(c.note, "caveat"));
+  }
+  const logoImg = (c, size) => h("img", { class: "logo", src: KE.logoSrc(c), alt: c.name + " logo", width: size, height: size });
+  function competitorCard(c, i) {
+    const link = c.website && /^https:\/\//.test(c.website) ? c.website : "";
+    let swapped = false; // removing a focused input fires blur and change again; swap once
+    const redo = () => { if (swapped || !art.isConnected) return; swapped = true; art.replaceWith(competitorCard(c, i)); };
+    const web = h("input", {
+      type: "url", class: "input", id: "web-" + c.id, value: c.website || "", placeholder: "https://example.com", "aria-label": "Website for " + c.name,
+      onchange: (e) => { const v = KE.safeUrl(e.target.value.trim()); if (e.target.value.trim() && !v) toast("Enter a full https:// address."); c.website = v; persist(); redo(); },
+    });
+    const file = h("input", {
+      type: "file", accept: "image/*", class: "file-input", id: "logo-" + c.id,
+      onchange: async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try { c.logo = await KE.logo.fromFile(f); persist(); redo(); } catch (err) { toast((err && err.message) || "That image could not be read."); }
+      },
+    });
+    const art = h("article", { class: "competitor" },
+      logoImg(c, 72),
+      h("div", { class: "competitor-body" },
+        h("h4", {}, (i + 1) + ". ", link ? h("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, c.name) : c.name),
+        h("p", {}, c.summary),
+        callout("Opportunity:", c.opportunity),
+        link
+          ? h("p", { class: "competitor-link" }, h("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "View " + c.name + " site ↗"), h("span", { class: "muted small" }, link))
+          : h("p", { class: "muted small" }, "No link yet. Add the site address under Edit link and logo."),
+        h("details", { class: "editlink" }, h("summary", {}, "Edit link and logo"),
+          h("div", { class: "editrow" }, h("label", { for: "web-" + c.id }, "Website"), web),
+          h("div", { class: "editrow" },
+            h("label", { class: "btn btn-secondary btn-sm", for: "logo-" + c.id }, "Upload logo"), file,
+            c.logo ? h("button", { type: "button", class: "btn btn-link", onclick: () => { c.logo = ""; persist(); redo(); } }, "Remove logo") : null,
+            h("span", { class: "muted small" }, "PNG, JPG, SVG or WebP. Kept in this browser and placed in the PDF.")))));
+    return art;
+  }
+  function secS3Competitors(r) {
+    return card("s3-competitors", "Stage 3 · Section 5", "Competitor content-gap analysis",
+      h("p", { class: "caveat" }, statusPill("kn"), "Claude cannot browse the web, so no pages were reviewed. This is a qualitative analysis from its knowledge, not an Ahrefs Content Gap report or a top-10 results comparison. Check each link before relying on it. Logos start as initials; upload the real logo under Edit link and logo."),
+      h("h4", {}, "Competitor observations"),
+      h("div", { class: "competitors" }, r.s3.competitors.map((c, i) => competitorCard(c, i))));
+  }
+  function secS3Gaps(r) {
+    return card("s3-gaps", "Stage 3 · Section 6", "Content gaps to fill",
+      simpleTable([{ label: "Topic", key: "topic" }, { label: "Gap in competitor content", key: "gap" }, { label: "What to publish", key: "action" }], r.s3.gaps, "Content gaps"));
+  }
+  function secS3Recs(r) {
+    return card("s3-recs", "Stage 3 · Section 7", "Final recommendations",
+      simpleTable([
+        { label: "#", num: true, render: (x, i) => i + 1 }, { label: "Recommendation", key: "title", cls: "kw-cell" },
+        { label: "Why and how", key: "detail" }, { label: "When", key: "when" },
+      ], r.s3.recommendations, "Final recommendations"));
+  }
+  function pdfButton(cls) {
+    const btn = h("button", { type: "button", class: "btn " + (cls || "btn-primary"), onclick: () => downloadPdf(btn) }, icon("file", 16), "Download PDF report");
+    return btn;
+  }
+  function secS3Final(r) {
+    const ok = !!(KE.pdf && KE.pdf.available());
+    return card("s3-final", "Final report", "Download the detailed PDF report",
+      para("One document with every table and recommendation from the three stages, including each competitor's name, link and logo.", "note"),
+      h("ul", { class: "pdf-list" }, [
+        "Summary, configuration and metric status",
+        "Competitor landscape and competitor profiles with logo and link",
+        "Keyword database by cluster, shortlist, final priority list and top 20",
+        "Site structure, URL map, parent topics, cannibalization risks and control checklist",
+        "Content plan, content gaps, 90-day roadmap, KPIs and final recommendations",
+      ].map((t) => h("li", {}, t))),
+      h("div", { class: "report-actions" }, pdfButton("btn-primary btn-lg"),
+        state.downloads ? h("button", { type: "button", class: "btn btn-secondary", onclick: downloadCsv }, icon("download", 16), "Download CSV") : null,
+        h("button", { type: "button", class: "btn btn-secondary", onclick: copyCsv }, icon("file", 16), "Copy CSV")),
+      !ok ? para("The PDF library did not load in this view, so the PDF button is unavailable.", "caveat") : null,
+      state.downloads === null ? para("This view cannot save files, so the PDF cannot be downloaded here. Open the artifact in a browser or the Claude app.", "caveat") : null);
+  }
+  function buildForm3() {
+    const demo = state.report.demo;
+    const options = [
+      ["lowkd", "Low-KD first", "Keywords with an estimated KD up to about 35. Best for a newer site."],
+      ["volume", "Volume first", "Highest-volume keywords within an estimated KD of 55."],
+      ["balanced", "Balanced", "Specific queries plus a few head terms, KD up to about 45."],
+    ];
+    const el = h("section", { class: "card form2", id: "next-strategy" },
+      h("header", { class: "card-head" }, h("p", { class: "eyebrow" }, "Next stage"), h("h3", {}, "SEO strategy")),
+      h("p", { class: "note" }, "Stage 3 turns the keyword database into a targeting strategy: the top 20 targets, parent topics, a cannibalization check, competitor content gaps and final recommendations. Choose how to prioritise."),
+      h("div", { class: "form2-body" },
+        h("fieldset", { class: "group" }, h("legend", {}, "Strategy focus"),
+          options.map(([v, label, sub]) => h("label", { class: "radio" }, h("input", { type: "radio", name: "f3-focus", value: v, checked: v === "lowkd", disabled: demo && v !== "lowkd" }), h("span", { class: "radio-dot" }), h("span", { class: "radio-label" }, label, h("small", {}, sub))))),
+        demo ? h("p", { class: "muted small" }, "The sample report uses Low-KD first.") : null,
+        h("button", { type: "button", class: "btn btn-primary btn-lg", id: "f3-go", onclick: startStage3 }, "Continue to SEO Strategy", icon("arrow", 18)),
+        h("p", { class: "muted small" }, demo ? "Sample data. No Claude calls." : "Stage 3 makes 2 calls to Claude on your account. The top 20 is calculated in the page. Nothing runs until you press the button.")));
+    state.f3 = { el };
+    return el;
+  }
+  async function startStage3() {
+    const r = state.report;
+    if (!r) return;
+    await capsReady;
+    if (!r.demo && !state.sample) { toast("Claude is not available in this view."); return; }
+    const picked = $("input[name='f3-focus']:checked");
+    const focus = picked ? picked.value : "lowkd";
+    state.s3Visible = true;
+    if (r.demo) { renderReport(); scrollToEl($("#s3-head")); return; }
+    KE.stage3.start(r, focus);
+    state.steps.s3 = KE.pipeline.stage3Steps(r.ctx).map((s) => Object.assign(s, { status: "pending" }));
+    renderReport();
+    scrollToEl($("#s3-progress"));
+    const ok = await runSteps("s3", 0);
+    if (ok) { renderReport(); scrollToEl($("#s3-final")); }
+  }
+  async function downloadPdf(btn) {
+    if (!(KE.pdf && KE.pdf.available())) { toast("The PDF library did not load in this view."); return; }
+    if (!state.downloads) { toast("This view cannot save files. Open the artifact in a browser or the Claude app."); return; }
+    const label = btn.textContent;
+    btn.disabled = true; btn.replaceChildren(spinner(), "Building PDF…");
+    try {
+      const blob = await KE.pdf.build(state.report);
+      const slug = (state.report.ctx.seed || "keywords").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "keywords";
+      await state.downloads.save({ filename: slug + "-keyword-research-report.pdf", data: blob });
+      toast("PDF saved");
+    } catch (e) {
+      if (!e || e.code !== "declined") toast("The PDF could not be saved here" + (e && e.message ? ": " + e.message : "."));
+    } finally {
+      btn.disabled = false; btn.replaceChildren(icon("file", 16), label);
+    }
+  }
+
   /* ---------- steps card ---------- */
   function fmtSecs(s) { return s >= 60 ? Math.floor(s / 60) + " min " + (s % 60) + " s" : s + " s"; }
   function liveText(step) {
@@ -455,7 +637,7 @@
     const allDone = done === steps.length;
     const running = state.running && state.running.stage === stage;
     const calls = steps.filter((s) => !s.local).length;
-    const title = stage === "s1" ? "Stage 1 · Overview" : "Stage 2 · Filtered keyword exploration";
+    const title = stage === "s1" ? "Stage 1 · Overview" : stage === "s2" ? "Stage 2 · Filtered keyword exploration" : "Stage 3 · SEO strategy";
     const failed = steps.find((s) => s.status === "error" || s.status === "stopped");
     const total = steps.reduce((n, s) => n + (s.seconds || 0), 0);
     const list = h("ol", { class: "steps" }, steps.map(stepItem));
@@ -558,6 +740,7 @@
         h("h2", {}, "“" + c.seed + "”"),
         h("div", { class: "badges" }, pill(KE.GEOGRAPHY[c.geography], "count info"), pill(c.websiteType, "count"), pill(c.objective, "count"), pill(csvNote, "count"))),
       h("div", { class: "report-actions" },
+        pdfButton("btn-primary"),
         state.downloads ? h("button", { type: "button", class: "btn btn-secondary", onclick: downloadCsv }, icon("download", 16), "Download CSV") : null,
         h("button", { type: "button", class: "btn btn-secondary", onclick: copyCsv }, icon("file", 16), "Copy CSV"),
         h("button", { type: "button", class: "btn btn-link", onclick: newExploration }, "New exploration")));
@@ -595,6 +778,16 @@
       if (s2.serp) kids.push(secSerp(r));
       if (hasDb) kids.push(secDb(r), secTop(r));
       if (s2.urlMap) kids.push(secMap(r), secEffort(r), secRoadmap(r), secKpis(r), secFinal(r));
+      if (s2.urlMap && !state.s3Visible) {
+        if (!state.f3) buildForm3();
+        kids.push(state.f3.el);
+      }
+    }
+    if (state.s3Visible && r.s3) {
+      const s3 = r.s3;
+      kids.push(stage3Banner(r), stepsCard("s3"), secS3Method(r), secS3Top(r));
+      if (s3.topics.length && s3.cannibal) kids.push(secS3Topics(r), secS3Cannibal(r));
+      if (s3.competitors.length) kids.push(secS3Competitors(r), secS3Gaps(r), secS3Recs(r), secS3Final(r));
     }
     kids.push(h("p", { class: "disclaimer" }, "Metrics marked Estimated are directional estimates written by Claude for keyword planning. They are not Ahrefs, Google Keyword Planner or Search Console data."));
     slot.replaceChildren(...kids.filter(Boolean));
@@ -684,8 +877,8 @@
       return;
     }
     state.report = newReport(ctx);
-    state.steps = { s1: KE.pipeline.stage1Steps(ctx).map((s) => Object.assign(s, { status: "pending" })), s2: [] };
-    state.s2Visible = false; state.restored = false; state.csv = null; state.csvError = ""; state.f2 = null; state.sort = {};
+    state.steps = { s1: KE.pipeline.stage1Steps(ctx).map((s) => Object.assign(s, { status: "pending" })), s2: [], s3: [] };
+    state.s2Visible = false; state.s3Visible = false; state.f3 = null; state.restored = false; state.csv = null; state.csvError = ""; state.f2 = null; state.sort = {};
     state.filters = { q: "", intent: "", priority: "", kd: "all", vol: "all" };
     renderReport();
     scrollToEl($("#report-slot"));
@@ -713,15 +906,15 @@
   }
   function openSample() {
     state.report = KE.buildSample();
-    state.steps = { s1: [], s2: [] };
-    state.s2Visible = false; state.restored = false; state.f2 = null; state.sort = {};
+    state.steps = { s1: [], s2: [], s3: [] };
+    state.s2Visible = false; state.s3Visible = false; state.f3 = null; state.restored = false; state.f2 = null; state.sort = {};
     state.filters = { q: "", intent: "", priority: "", kd: "all", vol: "all" };
     renderReport();
     scrollToEl($("#report-slot"));
   }
   function newExploration() {
     stopRun();
-    state.report = null; state.steps = { s1: [], s2: [] }; state.s2Visible = false; state.restored = false; state.f2 = null;
+    state.report = null; state.steps = { s1: [], s2: [], s3: [] }; state.s2Visible = false; state.s3Visible = false; state.f3 = null; state.restored = false; state.f2 = null;
     renderReport();
     scrollToEl($("#top"));
     const seed = $("#seed");
@@ -747,10 +940,13 @@
   function copyCsv() { copyText(currentCsv()); }
 
   /* ---------- saved runs ---------- */
+  function reportStage(r) {
+    return r.s3 && r.s3.recommendations && r.s3.recommendations.length ? 3 : r.s2 && r.s2.urlMap ? 2 : r.s1 && r.s1.shortlist ? 1 : 0;
+  }
   function persist() {
     const r = state.report;
     if (!r || r.demo) return;
-    const stage = state.s2Visible && state.steps.s2.length && state.steps.s2.every((s) => s.status === "done") ? 2 : state.steps.s1.length && state.steps.s1.every((s) => s.status === "done") ? 1 : 0;
+    const stage = reportStage(r);
     if (!stage) return;
     const runs = store.get("ke:runs", []).filter((x) => x.id !== r.id);
     runs.unshift({ id: r.id, seed: r.ctx.seed, createdAt: r.createdAt, stage, report: r });
@@ -763,8 +959,8 @@
     const run = store.get("ke:runs", []).find((x) => x.id === id);
     if (!run) return;
     state.report = run.report;
-    state.steps = { s1: [], s2: [] };
-    state.s2Visible = run.stage === 2; state.restored = true; state.f2 = null; state.sort = {};
+    state.steps = { s1: [], s2: [], s3: [] };
+    state.s2Visible = run.stage >= 2; state.s3Visible = run.stage === 3; state.f3 = null; state.restored = true; state.f2 = null; state.sort = {};
     state.filters = { q: "", intent: "", priority: "", kd: "all", vol: "all" };
     renderReport();
     scrollToEl($("#report-slot"));
@@ -782,7 +978,7 @@
       h("div", { class: "wrap" }, h("p", { class: "eyebrow" }, "Saved in this browser"), h("h2", {}, "Saved runs"),
         h("p", { class: "muted" }, "Opening a saved run uses none of your Claude usage."),
         h("ul", { class: "runs" }, runs.map((r) =>
-          h("li", {}, h("div", {}, h("strong", {}, "“" + r.seed + "”"), h("span", { class: "muted" }, " · " + new Date(r.createdAt).toLocaleString() + " · " + (r.stage === 2 ? "Stage 1 and 2" : "Stage 1 only"))),
+          h("li", {}, h("div", {}, h("strong", {}, "“" + r.seed + "”"), h("span", { class: "muted" }, " · " + new Date(r.createdAt).toLocaleString() + " · " + (r.stage === 3 ? "All three stages" : r.stage === 2 ? "Stages 1 and 2" : "Stage 1 only"))),
             h("div", { class: "runs-actions" },
               h("button", { type: "button", class: "btn btn-secondary", onclick: () => openRun(r.id) }, "Open"),
               h("button", { type: "button", class: "btn btn-link", onclick: () => deleteRun(r.id) }, "Delete")))))));

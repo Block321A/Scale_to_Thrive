@@ -1,8 +1,7 @@
 # Keyword Explorer — requirements & references
 
-**Status: stages 1 and 2 are built and published (see Addition 8). Stage 3 references are being
-collected (Addition 9) and are not built yet.** Append new material under "Additions" below;
-don't rewrite earlier sections.
+**Status: all three stages and the PDF report are built and published (Additions 8 and 10).**
+Append new material under "Additions" below; don't rewrite earlier sections.
 
 ## Goal
 
@@ -1014,3 +1013,47 @@ copy and wrap icons. Its contents are not visible.
 2. **What comes after "Proposed cannibalization control"?** The subtitle mentions content-gap analysis,
    which has not appeared yet. Please send the rest of Stage 3, including its ending.
 3. **Rows 16–20 of the top 20, cluster 2's secondary list, and clusters 3–6** are not captured.
+
+### Addition 10 — final reference, Stage 3 and the PDF report (built)
+
+**Reference 27** ([`27`](references/27-chatgpt-stage3-competitor-content-gap.webp)) is the last screenshot,
+sent three times (files 27, 28 and 29 are identical; one copy is kept). It shows **Stage 3, section 5,
+"Competitor content-gap analysis"**: a note that it is "a qualitative competitor-content analysis, not a
+verified Ahrefs Content Gap report or exhaustive top-10 SERP comparison", then "Competitor observations",
+a numbered list of cards. Each card has a rounded **logo tile**, the **organisation name as a link**, a
+one-sentence description, **"Opportunity:"** with a source chip, and a **"View … ↗"** link. Three cards
+are visible: NIELIT, AMD Academy and a third headed "SCALE Tech School" whose logo reads "SCALER School of
+Technology". The third card's opportunity text is cut off.
+
+**What was added to the app** (published to the same artifact; source in `app/`):
+- **Stage 3 form.** After stage 2, a "Strategy focus" choice: Low-KD first (default, as in the reference),
+  Volume first, or Balanced. The reference shows "Low-KD first" as a badge but not the choice, so the
+  two other options are my interpretation.
+- **Stage 3 sections:** filtering methodology; top 20 targets; parent topics with a primary and secondary
+  keywords per cluster; cannibalization risks and a copyable control checklist; competitor content-gap
+  analysis; content gaps to fill; final recommendations.
+- **Cost:** the top 20 and the methodology are calculated in the page (KD limit by focus, at most 5 keywords
+  per cluster, ordered by Score). Stage 3 adds **2 Claude calls**, so a full run is about **9 calls**.
+- **Competitors:** name, a link, a logo and an opportunity. Claude cannot browse and the page cannot load
+  remote images, so **logos start as drawn initials** and links are only the organisation's main address
+  when Claude is certain of it (otherwise blank). Each card has "Edit link and logo": paste a link and upload
+  the real logo (PNG, JPG, SVG or WebP, shrunk to 200 px and kept in the saved run). Both appear in the PDF.
+- **PDF report (landscape A4, built in the browser).** Cover with summary and configuration; competitor
+  landscape and SERP validation; competitor profiles with logo, name, clickable link and opportunity; the
+  keyword database by cluster with all nine columns plus Score and Priority; opportunity shortlist, final
+  priority list and the stage 3 top 20; site structure, URL map, parent topics; cannibalization risks and
+  control checklist; content plan, India vs worldwide, on-page priorities, title and meta; content gaps;
+  90-day roadmap and KPIs; final recommendations; metric verification status. It uses jsPDF 3.0.4 and
+  jspdf-autotable 5.0.7 from jsDelivr, and saves through the `downloads` capability.
+- **Sample PDF:** [`sample-report.pdf`](sample-report.pdf) is the PDF built from the sample data (18
+  pages). Its numbers are illustrative, and its logos are the drawn initials.
+
+**Also fixed while testing:** replacing a competitor card while its input was focused fired the change event
+twice and threw an error; the swap now happens once.
+
+**Verified:** the browser test with a stand-in for Claude covers stage 3 (2 calls, 9 in total), the saved and
+restored stage 3 run, editing a competitor link and logo, and PDF generation (18 pages, checked page by
+page). **Not verified:** real Claude calls from the published page; the PDF libraries loading from jsDelivr
+in the Claude viewer (tests served them from a local copy); and saving a file through `downloads` in the
+viewer (the test used a stand-in). Competitor names and links from Claude are unchecked, and its content-gap
+comments are not based on reviewed pages.

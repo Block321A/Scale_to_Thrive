@@ -130,7 +130,7 @@
 
   KE.buildSample = function () {
     const seed = "scale to thrive";
-    return {
+    const r = {
       id: "sample",
       demo: true,
       createdAt: new Date().toISOString(),
@@ -265,5 +265,57 @@
         csvTotal: 0,
       },
     };
+    const s3 = KE.stage3.start(r, "lowkd");
+    s3.topics = [
+      { topic: "Brand identity", primary: "scale to thrive", secondary: ["scale to thrive program", "scale to thrive training", "scale to thrive IT program", "scale to thrive course"], content: "Brand landing page", pages: "One landing page" },
+      { topic: "Fresher training", primary: "practical IT training for freshers", secondary: ["industry ready training for freshers", "IT course for non-IT graduates"], content: "Program page", pages: "One core landing page" },
+      { topic: "Python + Linux", primary: "Python and Linux course", secondary: ["Python practical training", "Python practical projects for beginners"], content: "Curriculum page", pages: "One landing page" },
+      { topic: "Linux and cloud basics", primary: "Linux course for freshers", secondary: ["AWS S3 course for freshers", "cron jobs for beginners"], content: "Linux learning page", pages: "One landing page" },
+      { topic: "Career development", primary: "IT career roadmap for freshers", secondary: ["IT career roadmap for non-IT graduates", "Linux support engineer roadmap", "Python automation engineer roadmap"], content: "Career roadmap", pages: "One guide with role sections" },
+      { topic: "Practical projects", primary: "mini projects for IT freshers", secondary: ["GitHub portfolio for freshers"], content: "Project tutorials", pages: "One projects hub" },
+    ];
+    s3.cannibal = {
+      risks: [
+        { a: "Python and Linux course", b: "Python practical training", risk: "High", action: "Combine into one curriculum page" },
+        { a: "IT training for freshers", b: "practical IT training for freshers", risk: "High", action: "Use one primary landing page" },
+        { a: "scale to thrive training", b: "scale to thrive course", risk: "High", action: "One branded program page" },
+        { a: "Linux course for freshers", b: "Linux training for beginners", risk: "High", action: "Consolidate unless the results pages differ" },
+        { a: "Linux course for freshers", b: "cron jobs for beginners", risk: "Medium", action: "Separate only with distinct learning objectives" },
+        { a: "IT career roadmap for freshers", b: "Python automation engineer roadmap", risk: "Medium", action: "General career page plus a focused role guide" },
+        { a: "mini projects for IT freshers", b: "Python practical projects for beginners", risk: "Low–Medium", action: "Parent projects page plus a dedicated tutorial" },
+      ],
+      control: [
+        "1. One primary keyword per URL. Record it in the keyword map before a page is written.",
+        "2. A secondary keyword supports its parent page. It gets its own page only if its search results differ.",
+        "3. Before publishing, search the primary keyword and compare the results with the pages already planned.",
+        "4. Merge pages that target the same intent and redirect the weaker URL to the stronger one.",
+        "5. Give each article one job: answer one question and link up to its parent page.",
+        "6. Use descriptive anchor text, and link every supporting page to its primary page.",
+        "7. Each month, check Search Console for two URLs that share one query.",
+      ].join("\n"),
+      note: "These checks are made between proposed pages, not on an existing website, because no website URL was provided.",
+    };
+    s3.competitors = [
+      { id: "c1", name: "NIELIT", website: "https://www.nielit.gov.in", summary: "Offers industrial training covering Python and other technical areas, with course duration, candidate requirements and syllabus information.", opportunity: "Provide a connected learning path for entry-level IT roles rather than isolated technical training subjects.", logo: "" },
+      { id: "c2", name: "AMD Academy", website: "", summary: "Its Linux and SysAdmin training page describes practical labs, Linux administration, networking and Shell Scripting.", opportunity: "Differentiate with an integrated Python, Linux, Shell, API and cloud-storage learning journey.", logo: "" },
+      { id: "c3", name: "Scaler School of Technology", website: "https://www.scaler.com", summary: "Its Python course pages include curriculum, training hours, projects, mentorship and career support.", opportunity: "Focus on a clearly differentiated entry-level IT foundation program with visible outcomes.", logo: "" },
+      { id: "c4", name: "Infosys Springboard", website: "", summary: "Publishes free digital skills courses for students and graduates.", opportunity: "Offer a guided, instructor-led path where self-paced catalogues leave learners to plan alone.", logo: "" },
+    ];
+    s3.gaps = [
+      { topic: "Entry-level IT roadmap", gap: "Competitors list courses but rarely show one connected path from Linux to Python to cloud storage.", action: "Publish a roadmap page that links each module to a project." },
+      { topic: "Practical labs", gap: "Syllabus pages describe topics, not the labs students complete.", action: "Publish lab walkthroughs with the steps and the outcome." },
+      { topic: "Non-IT graduates", gap: "Few pages speak to graduates switching from non-IT degrees.", action: "Write a pathway guide for non-IT graduates." },
+      { topic: "Assessment and outcomes", gap: "Pages rarely show how learning is assessed.", action: "Publish the assessment structure and project criteria." },
+      { topic: "Responsible AI use", gap: "Few training pages explain how AI tools are used safely in IT work.", action: "Publish a short guide on reviewing AI-generated code." },
+    ];
+    s3.recommendations = [
+      { title: "Publish the brand and program pages", detail: "They protect branded searches and explain the program in one place. Everything else links back to them.", when: "Days 1–15" },
+      { title: "Settle one primary keyword per page", detail: "Use the keyword map and the control checklist before writing, so no two pages compete.", when: "Days 1–15" },
+      { title: "Replace estimates with Ahrefs data", detail: "Upload an Ahrefs export for the top 20 and re-score them. The estimates here are directional.", when: "Days 16–30" },
+      { title: "Build one landing page per parent topic", detail: "Start with fresher training, then Python and Linux, then career development.", when: "Days 16–45" },
+      { title: "Publish the content-gap articles", detail: "The roadmap, lab walkthroughs and the non-IT graduate pathway fill what competitors leave out.", when: "Days 31–75" },
+      { title: "Track branded and non-branded queries", detail: "Review Search Console monthly to see whether new pages earn impressions and whether any pages share a query.", when: "From day 30" },
+    ];
+    return r;
   };
 })();

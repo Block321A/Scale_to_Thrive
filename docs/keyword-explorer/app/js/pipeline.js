@@ -418,5 +418,132 @@
     return steps;
   }
 
-  KE.pipeline = { stage1Steps, stage2Steps };
+  /* ---------- Stage 3 ---------- */
+  const FOCUS = {
+    lowkd: { label: "Low-KD first", kdLimit: 35, sort: "score" },
+    volume: { label: "Volume first", kdLimit: 55, sort: "volume" },
+    balanced: { label: "Balanced", kdLimit: 45, sort: "score" },
+  };
+  KE.FOCUS = FOCUS;
+
+  /** The top 20 and the methodology table are calculated in the page from the stage 2 database. */
+  const PER_CLUSTER = 5;
+  function selectTop(report, focus) {
+    const f = FOCUS[focus] || FOCUS.lowkd;
+    const all = KE.allKeywords(report.s2.clusters);
+    let limit = f.kdLimit;
+    let ordered = [];
+    const order = f.sort === "volume"
+      ? (a, b) => KE.sortValue(b.volume) - KE.sortValue(a.volume) || b.score - a.score
+      : (a, b) => b.score - a.score || KE.sortValue(a.kd) - KE.sortValue(b.kd);
+    for (;;) {
+      ordered = all.filter((k) => { const v = KE.sortValue(k.kd); return v >= 0 && v <= limit; }).sort(order);
+      // No cluster may fill more than PER_CLUSTER places, so one theme cannot crowd out the rest.
+      const used = {}, top = [], rest = [];
+      for (const k of ordered) {
+        used[k.clusterId] = (used[k.clusterId] || 0) + 1;
+        (used[k.clusterId] <= PER_CLUSTER ? top : rest).push(k);
+      }
+      if (top.length >= 20 || limit >= 100) { ordered = top.concat(rest); break; }
+      limit += 5;
+    }
+    return { top: ordered.slice(0, 20), limit, relaxed: limit > f.kdLimit };
+  }
+  function methodology(ctx, focus, limit, relaxed) {
+    const f = FOCUS[focus] || FOCUS.lowkd;
+    const kd = relaxed ? "0–" + limit + " (raised from " + f.kdLimit + " to reach 20 keywords)" : focus === "lowkd" ? "0–" + limit + " initially" : "0–" + limit;
+    const geo = KE.GEOGRAPHY[ctx.geography];
+    if (focus === "volume") return [["Estimated KD", kd], ["Search volume", "Highest volume first within the KD limit"], ["Search intent", "Commercial and informational"], ["Brand relevance", "Medium or higher"], ["Competition", "Accept established results pages where the page can win a feature"], ["Cluster spread", "At most 5 keywords per cluster"], ["Geography", geo]];
+    if (focus === "balanced") return [["Estimated KD", kd], ["Search volume", "Any volume"], ["Search intent", "Informational and commercial"], ["Brand relevance", "High or medium"], ["Competition", "Mix specific queries with a few head terms"], ["Cluster spread", "At most 5 keywords per cluster"], ["Geography", geo]];
+    return [["Estimated KD", kd], ["Search volume", "Any volume, including long-tail"], ["Search intent", "Informational and relevant commercial"], ["Brand relevance", "High"], ["Competition", "Prefer specific, underserved queries"], ["Cluster spread", "At most 5 keywords per cluster"], ["Geography", geo]];
+  }
+  /** Build report.s3 up to the parts that need no Claude call. */
+  KE.stage3 = {
+    start(report, focus) {
+      const sel = selectTop(report, focus);
+      report.s3 = {
+        focus, top: sel.top, kdLimit: sel.limit,
+        method: methodology(report.ctx, focus, sel.limit, sel.relaxed),
+        topics: [], cannibal: null, competitors: [], gaps: [], recommendations: [],
+      };
+      return report.s3;
+    },
+  };
+  const safeUrl = (u) => { const s = str(u); return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s"<>]*)?$/i.test(s) && s.length <= 200 ? s : ""; };
+  const canonRisk = (r) => {
+    const s = str(r).toLowerCase();
+    if (/low.{0,3}med|med.{0,3}low/.test(s)) return "Low–Medium";
+    if (s.startsWith("high")) return "High";
+    if (s.startsWith("med")) return "Medium";
+    return "Low";
+  };
+
+  function stage3Steps(ctx) {
+    const topList = (report) => report.s3.top.map((k) => k.keyword + " | " + k.intent + " | kd " + k.kd + " | score " + k.score).join("\n");
+    return [
+      {
+        id: "s3-topics",
+        title: "Parent topics and cannibalization",
+        detail: "Groups the top 20 into six parent topics with one primary keyword each, then checks which proposed pages could compete.",
+        async run({ ask, report }) {
+          const urls = (report.s2.urlMap || []).map((u) => u.url + " targets " + u.primary).join("\n");
+          const d = await ask(
+            prompt("s3-topics", ctx, [
+              "Strategy focus: " + FOCUS[report.s3.focus].label + ".\nTop 20 keywords (keyword | intent | kd | score):\n" + topList(report),
+              urls ? "Proposed pages from stage 2 (url targets primary keyword):\n" + urls : "",
+              [
+                "Task: using only keywords from the top 20 list:",
+                "- topics: exactly 6 parent topics covering all 20 keywords. Each has a topic name, one primary keyword, 1 to 4 secondary keywords that support it (a secondary keyword should not automatically get its own page), the recommended content (for example Brand landing page), and pages (for example One landing page, or One core landing page).",
+                "- risks: 6 to 8 pairs of proposed pages that could compete for the same search intent. Each has pageA, pageB, risk (High, Medium, Low–Medium or Low) and a recommended action.",
+                "- control: plain text, 6 to 9 short lines, a checklist the owner can keep to stop pages competing (one primary keyword per URL, and so on).",
+                "- note: one sentence saying these checks are made between proposed pages, not on an existing site.",
+              ].join("\n"),
+              'Shape: {"topics": [{"topic": "", "primary": "", "secondary": [""], "content": "", "pages": ""}], "risks": [{"pageA": "", "pageB": "", "risk": "", "action": ""}], "control": "", "note": ""}',
+            ].filter(Boolean))
+          );
+          need(d && list(d.topics).length >= 3 && list(d.risks).length >= 3, "The topic map was missing a section.");
+          report.s3.topics = d.topics.slice(0, 8).map((t) => ({
+            topic: clip(t.topic, 80), primary: clip(t.primary, 120),
+            secondary: list(t.secondary).slice(0, 6).map((x) => clip(x, 100)),
+            content: clip(t.content, 80), pages: clip(t.pages, 40) || "One landing page",
+          }));
+          report.s3.cannibal = {
+            risks: d.risks.slice(0, 10).map((r) => ({ a: clip(r.pageA, 100), b: clip(r.pageB, 100), risk: canonRisk(r.risk), action: clip(r.action, 160) })),
+            control: str(d.control).slice(0, 1400),
+            note: clip(d.note, 300),
+          };
+        },
+      },
+      {
+        id: "s3-competitors",
+        title: "Competitors, content gaps and recommendations",
+        detail: "Four competing organisations with a link, content gaps to fill, and the final recommendations. Written from Claude's knowledge.",
+        async run({ ask, report }) {
+          const topics = report.s3.topics.map((t) => t.topic + ": " + t.primary).join("\n");
+          const d = await ask(
+            prompt("s3-competitors", ctx, [
+              "Top 20 keywords (keyword | intent | kd | score):\n" + topList(report),
+              "Parent topics (topic: primary keyword):\n" + topics,
+              [
+                "Task: from your own knowledge (you cannot browse and have reviewed no pages):",
+                "- competitors: exactly 4 organisations that publish training or educational content competing for these keywords. Name only organisations you are confident exist and run training in this area. Each has: name; website (the organisation's main https address only if you are certain of it, otherwise an empty string); summary (one sentence on the kind of training content such an organisation typically publishes); opportunity (one or two sentences on how this site can differentiate).",
+                "- gaps: exactly 5 content gaps between what these competitors typically publish and what this site could publish. Each has topic, gap and action (the page or article to publish).",
+                '- recommendations: exactly 6 final recommendations in priority order. Each has a title, detail (one or two sentences) and when (for example "Days 1–15").',
+              ].join("\n"),
+              'Shape: {"competitors": [{"name": "", "website": "", "summary": "", "opportunity": ""}], "gaps": [{"topic": "", "gap": "", "action": ""}], "recommendations": [{"title": "", "detail": "", "when": ""}]}',
+            ])
+          );
+          need(d && list(d.competitors).length >= 2 && list(d.gaps).length >= 2 && list(d.recommendations).length >= 3, "The competitor analysis was missing a section.");
+          report.s3.competitors = d.competitors.slice(0, 6).map((c) => ({
+            id: KE.uid(), name: clip(c.name, 80), website: safeUrl(c.website), summary: clip(c.summary, 300), opportunity: clip(c.opportunity, 360), logo: "",
+          })).filter((c) => c.name);
+          report.s3.gaps = d.gaps.slice(0, 8).map((g) => ({ topic: clip(g.topic, 100), gap: clip(g.gap, 240), action: clip(g.action, 240) }));
+          report.s3.recommendations = d.recommendations.slice(0, 8).map((r) => ({ title: clip(r.title, 120), detail: clip(r.detail, 320), when: clip(r.when, 40) }));
+        },
+      },
+    ];
+  }
+  KE.safeUrl = safeUrl;
+
+  KE.pipeline = { stage1Steps, stage2Steps, stage3Steps };
 })();

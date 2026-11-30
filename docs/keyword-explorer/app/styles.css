@@ -333,3 +333,27 @@ select, input[type="search"] { font: 400 14px/1.4 var(--font); color: var(--text
   .csv-box { padding-left: 0; }
   .preview-panel { padding: 12px; }
 }
+
+/* ---------- stage 3 ---------- */
+.s3-banner h2 { font-size: 2rem; }
+.topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.topic { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.topic h5 { font-size: 1rem; }
+.topic .pill { justify-self: start; }
+.topic ul { margin: 0; padding-left: 20px; display: grid; gap: 3px; }
+pre.control { margin: 0; white-space: pre-wrap; font: 13px/1.6 var(--mono); background: var(--bg-alt); padding: 12px 14px; border-radius: 4px; }
+.competitors { display: grid; gap: 0; }
+.competitor { display: grid; grid-template-columns: 72px 1fr; gap: 20px; padding: 20px 0; border-top: 1px solid var(--line); }
+.competitor:first-child { border-top: 0; }
+.logo { width: 72px; height: 72px; border-radius: 10px; border: 1px solid var(--line); object-fit: contain; background: #fff; }
+.competitor-body { display: grid; gap: 8px; min-width: 0; }
+.competitor-body h4 { font-size: 1.1rem; }
+.competitor-link { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; word-break: break-all; }
+.editlink summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; }
+.editlink[open] summary { margin-bottom: 10px; }
+.editrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.editrow label:not(.btn) { font-weight: 600; font-size: 13px; min-width: 64px; }
+.editrow .input { flex: 1 1 260px; max-width: 460px; }
+.pdf-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+@media (max-width: 1000px) { .topic-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .topic-grid { grid-template-columns: 1fr; } .competitor { grid-template-columns: 56px 1fr; gap: 14px; } .logo { width: 56px; height: 56px; } }

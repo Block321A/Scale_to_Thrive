@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf@3.0.4/dist/jspdf.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.7/dist/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -47,11 +49,12 @@
         <p class="eyebrow">Scale to Thrive · SEO research</p>
         <h1>Keyword Explorer</h1>
         <p class="lead">Research the keywords worth ranking for, one step at a time.</p>
-        <p class="sub">Answer four questions. Claude studies the competition, groups and scores keywords, then plans the pages, content and 90 days of work to go after them.</p>
+        <p class="sub">Answer four questions. Claude studies the competition, groups and scores keywords, plans the pages, content and 90 days of work, then maps a strategy and writes it all up as a PDF.</p>
         <ul class="ticks">
           <li>Nine Ahrefs-style columns for every keyword</li>
-          <li>Two stages: an overview, then a 60-keyword database</li>
+          <li>Three stages: an overview, a 60-keyword database, then an SEO strategy</li>
           <li>Upload an Ahrefs CSV to replace estimates with your data</li>
+          <li>A detailed PDF with every table, the recommendations and competitor logos and links</li>
         </ul>
         <div class="hero-cta">
           <button type="button" class="btn btn-primary btn-lg" data-action="start">Start Keyword Exploration</button>
@@ -72,7 +75,7 @@
     <div class="wrap">
       <p class="eyebrow">What you get</p>
       <h2>Every table in the report</h2>
-      <p class="section-lead">The keyword table carries all nine metrics plus a score and a priority class. Around it sit the plan, the page map and the roadmap.</p>
+      <p class="section-lead">The keyword table carries all nine metrics plus a score and a priority class. Around it sit the plan, the page map, the roadmap and the strategy, all in the PDF.</p>
       <div id="preview-slot"></div>
     </div>
   </section>
@@ -80,22 +83,23 @@
   <section class="band band-alt" id="how">
     <div class="wrap">
       <p class="eyebrow">How it works</p>
-      <h2>Two stages, one question at a time</h2>
+      <h2>Three stages, one question at a time</h2>
       <div class="how-grid">
         <ol class="how-list">
           <li><span class="how-ico" data-icon="list"></span><div><h3>Answer four questions</h3><p>Seed keyword, target geography, website type and primary objective. A few lines about your site make the results far more relevant.</p></div></li>
           <li><span class="how-ico" data-icon="layers"></span><div><h3>Stage 1: the overview</h3><p>Three calls to Claude produce the competitor landscape, five clusters with every metric, a top-10 shortlist, site structure, content plan and on-page priorities.</p></div></li>
           <li><span class="how-ico" data-icon="upload"></span><div><h3>Choose your data</h3><p>Continue with estimates, or upload an Ahrefs CSV so volume, KD, CPC, global volume and traffic potential come from your own export.</p></div></li>
           <li><span class="how-ico" data-icon="chart"></span><div><h3>Stage 2: the database</h3><p>Sixty keywords in six clusters with a score and a priority class, then a URL map, a 90-day roadmap, the KPIs to track and a final assessment.</p></div></li>
-          <li><span class="how-ico" data-icon="download"></span><div><h3>Keep the results</h3><p>Sort and filter every table, copy or download the CSV, and reopen saved runs from this browser.</p></div></li>
+          <li><span class="how-ico" data-icon="flag"></span><div><h3>Stage 3: the SEO strategy</h3><p>Pick a focus such as Low-KD first. You get the top 20 targets, parent topics, a cannibalization check, competitor content gaps with links and logos, and final recommendations.</p></div></li>
+          <li><span class="how-ico" data-icon="download"></span><div><h3>Keep the results</h3><p>Download one detailed PDF with every table, recommendation and competitor. Sort and filter the tables, copy or download the CSV, and reopen saved runs from this browser.</p></div></li>
         </ol>
         <aside class="usage" aria-labelledby="usage-h">
           <h3 id="usage-h">Your Claude usage</h3>
           <ul>
-            <li>Each live step is one call to Claude, made from this page on your account. A full run is about <strong>7 calls</strong>: 3 for stage 1 and 4 for stage 2 (3 or 4 if you upload a CSV).</li>
+            <li>Each live step is one call to Claude, made from this page on your account. A full run is about <strong>9 calls</strong>: 3 for stage 1, 4 for stage 2 (3 or 4 if you upload a CSV) and 2 for stage 3.</li>
             <li>Calls run one at a time. You can stop any step, and a failed step is never retried unless you press the button.</li>
             <li>Repeating an identical call within five minutes replays the stored answer and costs nothing.</li>
-            <li>The sample report, saved runs, sorting, filtering and CSV export use <strong>no</strong> Claude calls.</li>
+            <li>The sample report, saved runs, sorting, filtering, the top-20 selection and the PDF and CSV exports use <strong>no</strong> Claude calls.</li>
           </ul>
         </aside>
       </div>
@@ -118,6 +122,8 @@
 <script src="js/csv.js"></script>
 <script src="js/sample-data.js"></script>
 <script src="js/pipeline.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/pdf.js"></script>
 <script>
   // Icons for the static "How it works" rows use the same helper as the app.
   document.querySelectorAll("[data-icon]").forEach(function (el) { el.append(KE.icon(el.getAttribute("data-icon"), 22)); });
