@@ -193,3 +193,91 @@ output. They are not data to reuse.
 - The target table is the nine Ahrefs columns, so each cluster table would carry all
   nine, with this reference supplying the grouping, banding and wording rather than the
   column list. Confirm this reading.
+
+### Addition 2 — the later sections: prioritised targets, site structure, content plan
+
+References: [`05`](references/05-chatgpt-section-4-keyword-opportunity-analysis.webp)
+(section 4) and [`06`](references/06-chatgpt-sections-5-6-cluster-structure.webp) (end of
+section 4, section 5, start of section 6). Same ChatGPT conversation.
+
+**Result outline as known so far**
+
+| # | Section | Captured |
+|---|---------|----------|
+| 1 | Initial SERP and competitor analysis | "Result flow" section / reference 02 |
+| 2 | Ahrefs-style keyword metrics (clusters A–E) | Addition 1 / references 03, 04 |
+| 3 | *(not captured — no screenshot yet)* | no |
+| 4 | Keyword opportunity analysis | below |
+| 5 | Keyword cluster structure | below |
+| 6 | Recommended content and ranking opportunities | header row only |
+| 7+ | unknown | no |
+
+#### 4. Keyword opportunity analysis
+
+Lead-in: "These are my recommended initial targets." A single prioritised table of 10
+keywords, pulled from the cluster tables above. Columns: **Priority | Keyword | KD estimate
+| Volume potential | Opportunity**. Opportunity is a coloured badge: green **High**,
+orange **Medium**. Volume potential here is a word (Low, Low–Medium, Medium, Medium–High,
+High), not a volume band.
+
+| Priority | Keyword | KD estimate | Volume potential | Opportunity |
+|----------|---------|-------------|------------------|-------------|
+| 1 | IT training for freshers | 25–45 | Medium | High |
+| 2 | Python course for freshers | 30–50 | Medium | High |
+| 3 | Python and Linux course | 25–45 | Low–Medium | High |
+| 4 | Industry ready training for freshers | 25–45 | Medium | High |
+| 5 | Linux course for freshers | 20–40 | Low | High |
+| 6 | Practical IT training for freshers | 15–35 | Low | High |
+| 7 | IT skills for freshers | 30–50 | Medium–High | Medium |
+| 8 | Python course for beginners | 45–65 | High | Medium |
+| 9 | AWS S3 for beginners | 35–55 | Medium | Medium |
+| 10 | REST API tutorial | 50–70 | High | Medium |
+
+Under the table:
+- Italic caveat: *"Opportunity ratings are my strategic assessments, not Ahrefs scores."*
+- Recommendation: *"My recommendation is to start with keywords 1–6. They have better
+  topical alignment with the program and potentially more achievable competition than broad
+  terms such as Python course."*
+
+The pattern: the shortlist favours lower KD and closer fit to the program over raw
+volume. The highest-volume terms (Python course for beginners, REST API tutorial) land at
+Medium opportunity.
+
+#### 5. Keyword cluster structure
+
+Lead-in: "This is how I would organize the website." Drawn as a bordered card:
+
+- **Top tile**, with a green "Primary brand page" badge: **Scale to Thrive** — "Practical
+  IT training and career preparation for freshers".
+- **Six cluster tiles** in two columns beneath it, each a title and a one-line scope:
+
+| Cluster | Scope line |
+|---------|------------|
+| Python training | Beginner Python, automation, projects |
+| Linux training | Linux basics, commands, administration |
+| Shell scripting | Bash, automation, scripting exercises |
+| REST API | API fundamentals and practical examples |
+| AWS S3 | Cloud storage fundamentals |
+| Career preparation | IT roles, projects and interview readiness |
+
+Closing line: *"Each cluster should have its own landing page and supporting articles, with
+internal links pointing back to the main Scale to Thrive program page."*
+
+#### 6. Recommended content and ranking opportunities
+
+Only the table header is visible: **Content title | Target keyword | Search intent** (more
+columns may follow). Row content not captured.
+
+#### What this implies for the build (interpretation, to confirm)
+
+- Beyond the keyword table, the result includes a **ranked shortlist** with a High /
+  Medium opportunity badge, a recommendation on where to start, and a stated reason.
+- It also includes a **site structure**: one primary brand page plus topic clusters, each
+  with its own landing page and supporting articles.
+- It ends with a **content plan**: a content title mapped to a target keyword and its
+  search intent.
+- "Opportunity" is the closest thing here to the *Ranking Difficulty* and *SERP
+  Opportunities* columns in the nine-column table. Whether it is the same thing or an
+  extra column is not yet decided.
+- Every strategic rating is labelled as the assistant's judgement, not Ahrefs data. Keep
+  that wording pattern.
