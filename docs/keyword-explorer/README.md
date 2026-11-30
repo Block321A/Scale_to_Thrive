@@ -75,7 +75,8 @@ Its response is structured like this:
    - "Some useful examples from the search" — bullets, each with a source citation chip
      (e.g. NIELIT, PwC, AWS re/Start)
 
-The screenshot is cut off after section 1, so later sections are unknown. More to come.
+The first screenshot is cut off after section 1. Section 2 and its keyword clusters are
+captured under "Additions" below.
 
 ## Open questions (to settle before building)
 
@@ -91,4 +92,104 @@ The screenshot is cut off after section 1, so later sections are unknown. More t
 
 ## Additions
 
-_(none yet — add new references and requirements here)_
+### Addition 1 — how the result is structured for the seed keyword
+
+References: [`03`](references/03-chatgpt-metrics-section-clusters-A-B.webp) (section 2,
+clusters A and B) and [`04`](references/04-chatgpt-metrics-section-clusters-C-D.webp)
+(clusters C and D). Same ChatGPT conversation as reference 02, run on the intake answers
+(seed `scale to thrive`, India + Worldwide, Educational website, Brand visibility).
+
+**Section 1 ends with a takeaway** ("My observation: Scale to Thrive should not position
+itself as just another Python course. Its differentiator should be the combined learning
+journey: foundational IT skills, practical exercises and career preparation.").
+
+**Section 2, "Ahrefs-style keyword metrics"** opens with a disclaimer: *"All figures below
+are directional estimates for keyword planning, not verified Ahrefs or Google Keyword
+Planner data. Monthly volume bands are India / worldwide respectively. Worldwide includes
+India."*
+
+The keywords are **grouped into lettered clusters**, one table per cluster, each cluster
+holding 6 keywords. The grouping is derived from the seed keyword plus the program's
+subject areas:
+
+| Cluster | Title | Notes |
+|---------|-------|-------|
+| A | Branded keywords | Followed by an **"Assessment:"** paragraph |
+| B | IT training and career-development keywords | Rows visible only in part |
+| C | Python keyword cluster | |
+| D | Linux and Shell Scripting cluster | |
+| E | REST API and AWS S3 cluster | Heading visible, rows not captured |
+
+Each cluster table has five columns: **Keyword | India volume | Global volume | KD est. |
+Intent**. Note the differences from the nine-column Ahrefs table at the top of this
+document: this reference has *no* CPC, Traffic Potential, SERP Opportunities or Ranking
+Difficulty columns, and it splits volume into India and Global because the geography
+answer was "India + Worldwide" (inferred, not stated in the screenshots).
+
+Values are **ranges, not point numbers**:
+- **Volume bands** (order of magnitude): `0–10`, `10–100`, `100–1K`, `1K–10K`, `10K–100K`
+- **KD est.** as a 20-point range: `25–45`, `30–50`, `35–55`, `40–60`, `45–65`, `20–40`;
+  brand terms get `0–5`
+- **Intent** values seen: Navigational, Commercial, Informational (no Transactional yet)
+
+**Assessment paragraph (cluster A)**: "These are brand-protection keywords, not your primary
+traffic generators. Their search volume could be zero until the brand develops
+recognition." So each cluster can carry a short written judgement under its table.
+
+#### Transcribed rows
+
+**A. Branded keywords** — every row has India `0–10`, Global `0–10`, KD `0–5`
+
+| Keyword | Intent |
+|---------|--------|
+| scale to thrive | Navigational |
+| scale to thrive program | Navigational |
+| scale to thrive training | Commercial |
+| scale to thrive course | Commercial |
+| scale to thrive for freshers | Commercial |
+| scale to thrive IT program | Commercial |
+
+**B. IT training and career-development keywords** (only three rows are visible)
+
+| Keyword | India volume | Global volume | KD est. | Intent |
+|---------|--------------|---------------|---------|--------|
+| IT training for freshers | …1K (cut off) | 1K–10K | 25–45 | Commercial |
+| IT skills for freshers | 1K–10K | 1K–10K | 30–50 | Informational |
+| IT course for non-IT graduates | 100–1K | 1K–10K | 25–45 | Commercial |
+
+**C. Python keyword cluster**
+
+| Keyword | India volume | Global volume | KD est. | Intent |
+|---------|--------------|---------------|---------|--------|
+| Python course for beginners | 1K–10K | 10K–100K | 45–65 | Commercial |
+| Python course for freshers | 100–1K | 1K–10K | 30–50 | Commercial |
+| Python training for beginners | 1K–10K | 10K–100K | 45–65 | Commercial |
+| Python programming for freshers | 100–1K | 1K–10K | 30–50 | Informational |
+| Python automation course | 100–1K | 1K–10K | 35–55 | Commercial |
+| Python practical projects for beginners | 100–1K | 1K–10K | 25–45 | Informational |
+
+**D. Linux and Shell Scripting cluster**
+
+| Keyword | India volume | Global volume | KD est. | Intent |
+|---------|--------------|---------------|---------|--------|
+| Linux training for beginners | 100–1K | 1K–10K | 30–50 | Commercial |
+| Linux course for freshers | 10–100 | 100–1K | 20–40 | Commercial |
+| Linux shell scripting course | 100–1K | 1K–10K | 35–55 | Commercial |
+| Shell scripting for beginners | 100–1K | 1K–10K | 40–60 | Informational |
+| Python and Linux course | 100–1K | 1K–10K | 25–45 | Commercial |
+| Linux commands for beginners | 1K–10K (partly hidden) | 10K–100K | 45–65 | Informational |
+
+These figures are ChatGPT's own estimates, kept here only to show the shape of the
+output. They are not data to reuse.
+
+#### What this implies for the build (interpretation, to confirm)
+
+- Output is a set of **themed keyword clusters**, each a table plus a one-line assessment,
+  not one flat list.
+- The cluster themes come from the seed keyword and the site's subject matter, so the
+  tool needs the program context (`../program-reference.md`) or has to ask for it.
+- The honesty disclaimer and the "estimate vs. verified" labelling appear above the
+  tables and should be kept.
+- The target table is the nine Ahrefs columns, so each cluster table would carry all
+  nine, with this reference supplying the grouping, banding and wording rather than the
+  column list. Confirm this reading.
