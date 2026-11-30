@@ -84,6 +84,9 @@ captured under "Additions" below.
   real data source (Ahrefs or DataForSEO API, or a CSV export the user pastes in).
   Without one, values are estimates and the UI must label them that way — the second
   reference does exactly this, and we should keep that labelling.
+  **Update:** the reference's second form (Addition 5) asks the user to choose between
+  uploading an Ahrefs CSV and continuing with estimated metrics, so the tool should offer
+  both. A live API key is not in the reference.
 - Which columns can be computed from live search results (intent, SERP opportunities,
   ranking difficulty) versus needing an external provider (volume, KD, CPC, global
   volume, traffic potential)?
@@ -213,8 +216,10 @@ section 4, section 5, start of section 6). Same ChatGPT conversation.
 | 7 | India vs Worldwide strategy | Addition 3 / reference 08 |
 | 8 | SEO implementation priorities | Addition 4 / reference 09 |
 | 9 | Actual metrics vs estimated metrics | Addition 4 / reference 10 |
-| 10 | Next stage – Filtered keyword exploration | Addition 4 / reference 10 (cut off mid-question) |
-| 11+ | unknown (the last screenshot ends at "Before that, I need one important detail:") | no |
+| 10 | Next stage – Filtered keyword exploration, with a second form | Addition 4 / reference 10, Addition 5 / reference 11 |
+
+Section 10 is the last section: reference 11 ends with the message's action icons (copy,
+like, share).
 
 #### 4. Keyword opportunity analysis
 
@@ -449,3 +454,59 @@ there, so **the detail it asks for is not captured yet**.
   The decision is still the owner's.
 - Section 8 adds a **prioritised action list** and **ready-made SEO title and meta
   description**, so the output covers on-page copy, not only keyword data.
+
+### Addition 5 — the second question form (stage 2 intake)
+
+Owner feedback: *"you are understanding how its asking right."*
+
+Reference: [`11`](references/11-chatgpt-section-10-follow-up-form.webp). This is the
+"one important detail" that section 10 promised. It appears as a **bordered form card
+inside the result**, below the line "Before that, I need one important detail:".
+
+| Field | Type | Options |
+|-------|------|---------|
+| **Website URL** | Free-text, rounded input | Placeholder: "Enter Scale to Thrive website URL (if available)". Optional. |
+| **Target market priority** | Single choice | India first, worldwide second · **Equal priority India and worldwide** *(selected in screenshot)* · Worldwide first, India second |
+| **Keyword data source** | Single choice | I will upload Ahrefs CSV · **Continue with estimated metrics** *(selected in screenshot)* |
+
+Button, full width: **Continue to Keyword Filtering →**
+
+Compared with the first form (reference 01): same question-then-radio-buttons pattern and
+the same single full-width button, but the headings here are **not numbered** and the
+card sits inside the conversation rather than being the whole screen.
+
+After the form comes a closing note, in bold-lead style:
+
+> **One strategic point:** Don't chase high search volume just to increase traffic. Scale
+> to Thrive needs relevant students discovering the brand, not thousands of visitors looking
+> for unrelated Python definitions.
+
+That is the end of the response.
+
+#### The complete flow, as now understood (interpretation)
+
+1. **Form 1 (four questions):** seed keyword, target geography, website type, primary
+   objective → **Start Keyword Exploration →**
+2. **Stage 1 report (sections 1–10):** competitor analysis; keyword metrics by cluster;
+   ranked opportunity shortlist; site structure; content plan; India vs Worldwide
+   strategy; implementation priorities with title and meta description; actual vs
+   estimated metric status; and the recommendation to go deeper.
+3. **Form 2 (three fields):** website URL, target market priority, keyword data source
+   → **Continue to Keyword Filtering →**
+4. **Stage 2, filtered keyword exploration:** 50–100 keywords, grouped, with opportunity
+   scoring and a final priority list. *Not captured in any screenshot; this is where the
+   nine-column Ahrefs-style table most plausibly belongs.*
+
+#### What this settles and what it leaves open
+
+- **Data source: the reference offers a choice.** Upload an Ahrefs CSV (real metrics) or
+  continue with estimates (labelled as estimates). The build should do both. This answers
+  the earlier open question as far as the reference goes.
+- **Target market priority overlaps form 1's geography question.** Form 1 picks which
+  markets (India + Worldwide / India only / Worldwide only); form 2 picks their order or
+  weight. Whether form 2 should still appear when form 1 picked a single market is not
+  shown. A reasonable assumption is to skip that field in that case.
+- **Stage 2 output is not shown.** Its layout, columns and size are unknown beyond the
+  one-line description. The nine requested columns are the best guide.
+- **How the estimates and live competitor research are produced inside an artifact** is a
+  technical question for the build, not something the screenshots answer.
