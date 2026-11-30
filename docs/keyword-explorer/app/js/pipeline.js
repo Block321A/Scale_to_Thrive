@@ -50,6 +50,8 @@
       "- Website type: " + ctx.websiteType,
       "- Primary objective: " + ctx.objective,
       "- Target geography: " + geoLine(ctx),
+      "- What this kind of site needs: " + KE.typeProfile(ctx.websiteType).guide,
+      "- What the objective rewards: " + KE.objectiveProfile(ctx.objective).guide,
     ];
     if (ctx.geography === "both") lines.push("- Market priority: " + KE.MARKET_PRIORITY[ctx.marketPriority || "equal"]);
     lines.push("- Website URL: " + (clip(ctx.url, 200) || "not provided"));
@@ -74,7 +76,7 @@
         async run({ ask, report }) {
           const d = await ask(
             prompt("s1-competitors", ctx, [
-              "Task: describe the competitive landscape this site faces in search. Name only organisations you are confident exist.",
+              "Task: describe the competitive landscape this site faces in search. Name only organisations you are confident exist. Kinds of competitor to consider: " + KE.typeProfile(ctx.websiteType).competitors + ".",
               [
                 "Shape:",
                 '{"positioning": "<2 sentences on how the research should position this site, given its objective>",',
@@ -101,7 +103,7 @@
               [
                 "Task: build exactly 5 keyword clusters labelled A to E with exactly 6 keywords each (30 in total, no duplicates).",
                 "Cluster A: if the seed keyword looks like a brand or site name, make A the branded keywords built from it (name plus program, training, course, curriculum, reviews). Otherwise make A the head terms around the seed.",
-                "Clusters B to E: the four most important topic themes for this site, taken from the site description. Use phrases real people search.",
+                "Clusters B to E: the four most important topic themes for this site, taken from the site description and following how this kind of site is organised (" + KE.typeProfile(ctx.websiteType).plan + "). Use phrases real people search.",
                 'Also give each cluster an "assessment": one sentence on how the owner should treat it.',
               ].join("\n"),
               KEYWORD_RULES,
@@ -142,11 +144,11 @@
                 "Task: using these keywords, produce the following. Take every shortlist and content-plan keyword from the list above, and copy each kd exactly.",
                 "- shortlist: exactly 10 items, best first, favouring achievable difficulty and fit with the objective over raw volume.",
                 "- shortlistNote: one sentence on where to start.",
-                "- structure: one primary page plus one tile per topic cluster, each with a one-line scope, and a note on landing pages and internal links.",
+                "- structure: one primary page plus one tile per topic cluster, each with a one-line scope, and a note on landing pages and internal links. Shape it for this kind of site: " + KE.typeProfile(ctx.websiteType).plan + ".",
                 "- contentPlan: exactly 10 pieces of content, each mapped to one target keyword with its search intent.",
                 "- contentNote: one sentence on the quality bar for the content.",
                 "- geo: five keywords and one recommendation for India, and the same for worldwide.",
-                "- implementation: exactly 8 activities ordered Critical, High, Medium, each with a purpose.",
+                "- implementation: exactly 8 activities ordered Critical, High, Medium, each with a purpose, suited to this kind of site and to the objective.",
                 "- seoTitle: a homepage title of at most 60 characters. metaDescription: at most 155 characters.",
                 "- strategicPoint: one sentence warning against chasing volume that does not serve the objective.",
               ].join("\n"),
@@ -205,7 +207,7 @@
       async run({ ask, report }) {
         const d = await ask(
           prompt("s2-serp", ctx, [
-            "Task: from your own knowledge (you cannot browse), name 4 well-known organisations that compete for these searches, how each positions itself, and the opening that leaves for this site. Name only organisations you are confident exist. Then write a two-sentence market insight.",
+            "Task: from your own knowledge (you cannot browse), name 4 well-known organisations that compete for these searches (such as " + KE.typeProfile(ctx.websiteType).competitors + "), how each positions itself, and the opening that leaves for this site. Name only organisations you are confident exist. Then write a two-sentence market insight.",
             'Shape: {"rows": [{"organization": "", "positioning": "", "opportunity": ""}], "insight": ""}',
           ])
         );
@@ -357,8 +359,8 @@
               "- urlMap: 9 proposed pages. Each has a url path (lower case, hyphens, leading and trailing slash), one primary keyword (one primary page per search intent, no keyword used twice) and one supporting keyword. The first page is the home page \"/\". These are proposals, not existing pages.",
               "- effort: for India and for worldwide, 4 short focus areas each (indiaFocus, worldwideFocus), plus a one-sentence note against duplicate country pages.",
               '- roadmap: exactly 6 rows covering days 1 to 90 in 15-day periods, written like "Days 1–15", each with the work and a target such as "2 pages", "5 articles" or "Optimization".',
-              "- kpis: exactly 8 Google Search Console and GA4 indicators, each with what it tells the owner.",
-              "- recommendation: 3 or 4 sentences on what to publish first and what to hold off on, given the objective.",
+              "- kpis: exactly 8 indicators the owner can track in Google Search Console, GA4 or Business Profile, each with what it tells them. They must suit the objective and the kind of site, for example " + KE.objectiveProfile(ctx.objective).kpi + "; " + KE.typeProfile(ctx.websiteType).kpi + ".",
+              "- recommendation: 3 or 4 sentences on what to publish first and what to hold off on, given the objective and the kind of site.",
             ].join("\n"),
             [
               "Shape:",
@@ -451,11 +453,13 @@
   }
   function methodology(ctx, focus, limit, relaxed) {
     const f = FOCUS[focus] || FOCUS.lowkd;
+    const obj = KE.objectiveProfile(ctx.objective);
     const kd = relaxed ? "0–" + limit + " (raised from " + f.kdLimit + " to reach 20 keywords)" : focus === "lowkd" ? "0–" + limit + " initially" : "0–" + limit;
     const geo = KE.GEOGRAPHY[ctx.geography];
-    if (focus === "volume") return [["Estimated KD", kd], ["Search volume", "Highest volume first within the KD limit"], ["Search intent", "Commercial and informational"], ["Brand relevance", "Medium or higher"], ["Competition", "Accept established results pages where the page can win a feature"], ["Cluster spread", "At most 5 keywords per cluster"], ["Geography", geo]];
-    if (focus === "balanced") return [["Estimated KD", kd], ["Search volume", "Any volume"], ["Search intent", "Informational and commercial"], ["Brand relevance", "High or medium"], ["Competition", "Mix specific queries with a few head terms"], ["Cluster spread", "At most 5 keywords per cluster"], ["Geography", geo]];
-    return [["Estimated KD", kd], ["Search volume", "Any volume, including long-tail"], ["Search intent", "Informational and relevant commercial"], ["Brand relevance", "High"], ["Competition", "Prefer specific, underserved queries"], ["Cluster spread", "At most 5 keywords per cluster"], ["Geography", geo]];
+    const spread = ["Cluster spread", "At most 5 keywords per cluster"];
+    if (focus === "volume") return [["Estimated KD", kd], ["Search volume", "Highest volume first within the KD limit"], ["Search intent", obj.intent], ["Brand relevance", obj.relevance], ["Competition", "Accept established results pages where the page can win a feature"], spread, ["Geography", geo]];
+    if (focus === "balanced") return [["Estimated KD", kd], ["Search volume", "Any volume"], ["Search intent", obj.intent], ["Brand relevance", obj.relevance], ["Competition", "Mix specific queries with a few head terms"], spread, ["Geography", geo]];
+    return [["Estimated KD", kd], ["Search volume", "Any volume, including long-tail"], ["Search intent", obj.intent], ["Brand relevance", obj.relevance], ["Competition", "Prefer specific, underserved queries"], spread, ["Geography", geo]];
   }
   /** Build report.s3 up to the parts that need no Claude call. */
   KE.stage3 = {
@@ -526,7 +530,7 @@
               "Parent topics (topic: primary keyword):\n" + topics,
               [
                 "Task: from your own knowledge (you cannot browse and have reviewed no pages):",
-                "- competitors: exactly 4 organisations that publish training or educational content competing for these keywords. Name only organisations you are confident exist and run training in this area. Each has: name; website (the organisation's main https address only if you are certain of it, otherwise an empty string); summary (one sentence on the kind of training content such an organisation typically publishes); opportunity (one or two sentences on how this site can differentiate).",
+                "- competitors: exactly 4 organisations that compete for these keywords (such as " + KE.typeProfile(ctx.websiteType).competitors + "). Name only organisations you are confident exist and operate in this area. Each has: name; website (the organisation's main https address only if you are certain of it, otherwise an empty string); summary (one sentence on the kind of content such an organisation typically publishes); opportunity (one or two sentences on how this site can differentiate).",
                 "- gaps: exactly 5 content gaps between what these competitors typically publish and what this site could publish. Each has topic, gap and action (the page or article to publish).",
                 '- recommendations: exactly 6 final recommendations in priority order. Each has a title, detail (one or two sentences) and when (for example "Days 1–15").',
               ].join("\n"),

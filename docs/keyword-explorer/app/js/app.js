@@ -10,8 +10,7 @@
 
   const DEFAULT_ABOUT =
     "Scale to Thrive runs 12-week hybrid training programs for freshers, recent graduates and training partners: a Job-Oriented IT Skills program (Linux, Shell scripting, Python, REST API, PostgreSQL, Git, AWS S3) and an Advanced Excel program. Both are hands-on, with labs, portfolio projects and career preparation. Placement is not guaranteed.";
-  const WEBSITE_TYPES = ["Blog / Information website", "Business website", "E-commerce website", "Educational website"];
-  const OBJECTIVES = ["Organic traffic", "Lead generation", "Conversions", "Brand visibility"];
+  const cleanText = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 
   /* ---------- storage (best effort; the page works without it) ---------- */
   const store = {
@@ -28,8 +27,8 @@
   const state = {
     prefs: {
       geography: prefs.geography || "both",
-      websiteType: WEBSITE_TYPES.includes(prefs.websiteType) ? prefs.websiteType : "Educational website",
-      objective: OBJECTIVES.includes(prefs.objective) ? prefs.objective : "Brand visibility",
+      websiteType: cleanText(prefs.websiteType, 60) || "Educational website",
+      objective: cleanText(prefs.objective, 60) || "Brand visibility",
       about: typeof prefs.about === "string" ? prefs.about : DEFAULT_ABOUT,
     },
     report: null,
@@ -561,6 +560,7 @@
   }
   function buildForm3() {
     const demo = state.report.demo;
+    const rec = demo ? "lowkd" : KE.objectiveProfile(state.report.ctx.objective).focus;
     const options = [
       ["lowkd", "Low-KD first", "Keywords with an estimated KD up to about 35. Best for a newer site."],
       ["volume", "Volume first", "Highest-volume keywords within an estimated KD of 55."],
@@ -571,7 +571,7 @@
       h("p", { class: "note" }, "Stage 3 turns the keyword database into a targeting strategy: the top 20 targets, parent topics, a cannibalization check, competitor content gaps and final recommendations. Choose how to prioritise."),
       h("div", { class: "form2-body" },
         h("fieldset", { class: "group" }, h("legend", {}, "Strategy focus"),
-          options.map(([v, label, sub]) => h("label", { class: "radio" }, h("input", { type: "radio", name: "f3-focus", value: v, checked: v === "lowkd", disabled: demo && v !== "lowkd" }), h("span", { class: "radio-dot" }), h("span", { class: "radio-label" }, label, h("small", {}, sub))))),
+          options.map(([v, label, sub]) => h("label", { class: "radio" }, h("input", { type: "radio", name: "f3-focus", value: v, checked: v === rec, disabled: demo && v !== "lowkd" }), h("span", { class: "radio-dot" }), h("span", { class: "radio-label" }, label, v === rec && !demo ? pill("Recommended for your objective", "count good") : null, h("small", {}, sub))))),
         demo ? h("p", { class: "muted small" }, "The sample report uses Low-KD first.") : null,
         h("button", { type: "button", class: "btn btn-primary btn-lg", id: "f3-go", onclick: startStage3 }, "Continue to SEO Strategy", icon("arrow", 18)),
         h("p", { class: "muted small" }, demo ? "Sample data. No Claude calls." : "Stage 3 makes 2 calls to Claude on your account. The top 20 is calculated in the page. Nothing runs until you press the button.")));
@@ -1011,17 +1011,32 @@
   }
   function buildIntake() {
     const p = state.prefs;
-    const group = (num, legend, name, options, selected, cols) =>
-      h("fieldset", { class: "group" }, h("legend", {}, num + ". " + legend),
-        h("div", { class: "opts" + (cols ? " opts-2" : "") },
-          options.map(([value, label]) => h("label", { class: "radio" }, h("input", { type: "radio", name, value, checked: value === selected }), h("span", { class: "radio-dot" }), h("span", { class: "radio-label" }, label)))));
+    // A group of radios. The last radio is "Other"; choosing it reveals a short text field, and
+    // whatever is typed there becomes the value that goes to Claude, the report and the PDF.
+    const group = (num, legend, name, labels, selected, word) => {
+      const known = labels.includes(selected);
+      const other = h("input", { type: "text", id: name + "-other", class: "input other-input", maxlength: "60", placeholder: "Describe your " + word + " in a few words", "aria-label": "Describe your " + word, value: known ? "" : selected, hidden: known });
+      const sync = () => {
+        const r = $("input[name='" + name + "']:checked");
+        const on = !!r && r.value === KE.OTHER;
+        other.hidden = !on;
+        if (on) other.focus();
+      };
+      const radio = (value, label, checked) =>
+        h("label", { class: "radio" }, h("input", { type: "radio", name, value, checked, onchange: sync }), h("span", { class: "radio-dot" }), h("span", { class: "radio-label" }, label));
+      return h("fieldset", { class: "group" }, h("legend", {}, num + ". " + legend),
+        h("div", { class: "opts opts-2" }, labels.map((l) => radio(l, l, l === selected)), radio(KE.OTHER, "Other", !known)),
+        other);
+    };
     const seed = h("input", { id: "seed", name: "seed", type: "text", class: "input input-lg", autocomplete: "off", spellcheck: "false", maxlength: "120", placeholder: "e.g. scale to thrive", "aria-describedby": "intake-error" });
     const about = h("textarea", { id: "about", class: "input", rows: "5", maxlength: "1200", "aria-label": "About your site" }, p.about);
     const form = h("form", { class: "intake", id: "intake", novalidate: true, onsubmit: onIntakeSubmit },
       h("label", { class: "group", for: "seed" }, h("span", { class: "legend-like" }, "1. Enter your seed keyword"), seed),
-      group(2, "Target geography", "geo", [["both", "India + Worldwide"], ["india", "India only"], ["world", "Worldwide only"]], p.geography),
-      group(3, "Website type", "type", WEBSITE_TYPES.map((t) => [t, t]), p.websiteType, true),
-      group(4, "Primary objective", "objective", OBJECTIVES.map((t) => [t, t]), p.objective, true),
+      h("fieldset", { class: "group" }, h("legend", {}, "2. Target geography"),
+        h("div", { class: "opts" }, [["both", "India + Worldwide"], ["india", "India only"], ["world", "Worldwide only"]].map(([value, label]) =>
+          h("label", { class: "radio" }, h("input", { type: "radio", name: "geo", value, checked: value === p.geography }), h("span", { class: "radio-dot" }), h("span", { class: "radio-label" }, label))))),
+      group(3, "Website type", "type", KE.TYPES.map((t) => t.label), p.websiteType, "website type"),
+      group(4, "Primary objective", "objective", KE.OBJECTIVES.map((o) => o.label), p.objective, "objective"),
       h("details", { class: "about" }, h("summary", {}, "About your site (optional)"),
         h("p", { class: "muted small" }, "Claude cannot look your site up. A few sentences about what it offers make the keywords far more relevant. This is prefilled for Scale to Thrive; edit it for any other site."), about),
       h("p", { class: "notice notice-error", id: "intake-error", role: "alert", hidden: true }),
@@ -1033,10 +1048,21 @@
     e.preventDefault();
     const seed = ($("#seed").value || "").trim().replace(/\s+/g, " ");
     if (seed.length < 2) { showIntakeError("Enter a seed keyword of at least two characters."); $("#seed").focus(); return; }
-    showIntakeError("");
     const val = (name) => { const r = $("input[name='" + name + "']:checked"); return r ? r.value : ""; };
+    const choice = (name, word, fallback) => {
+      const v = val(name);
+      if (v !== KE.OTHER) return v || fallback;
+      const t = cleanText($("#" + name + "-other").value, 60);
+      if (t.length < 2) { showIntakeError("Describe your " + word + " in a few words, or pick one of the options."); $("#" + name + "-other").focus(); return null; }
+      return t;
+    };
+    const websiteType = choice("type", "website type", "Educational website");
+    if (websiteType === null) return;
+    const objective = choice("objective", "objective", "Brand visibility");
+    if (objective === null) return;
+    showIntakeError("");
     const ctx = {
-      seed, geography: val("geo") || "both", websiteType: val("type") || "Educational website", objective: val("objective") || "Brand visibility",
+      seed, geography: val("geo") || "both", websiteType, objective,
       about: ($("#about").value || "").trim(), url: "", marketPriority: "equal", dataSource: "estimated",
     };
     state.prefs = { geography: ctx.geography, websiteType: ctx.websiteType, objective: ctx.objective, about: ctx.about };

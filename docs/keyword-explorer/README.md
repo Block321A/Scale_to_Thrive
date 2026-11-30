@@ -1057,3 +1057,36 @@ page). **Not verified:** real Claude calls from the published page; the PDF libr
 in the Claude viewer (tests served them from a local copy); and saving a file through `downloads` in the
 viewer (the test used a stand-in). Competitor names and links from Claude are unchecked, and its content-gap
 comments are not based on reviewed pages.
+
+### Addition 11 — more website types and objectives, and how the app adapts
+
+**Added to form 1** (published to the same artifact):
+- **Website type** (9 + Other): Blog / Information, Business, E-commerce, Educational, **SaaS / software
+  product, Local business / services, News / media publication, Marketplace / directory, Non-profit /
+  community**.
+- **Primary objective** (8 + Other): Organic traffic, Lead generation, Conversions, Brand visibility,
+  **Sign-ups or enrolments, Authority and topical coverage, Local visibility, Ad or affiliate revenue**.
+- **Other** under each question reveals a short text field (2 to 60 characters). What is typed becomes the
+  value sent to Claude and shown in the report badges and the PDF. It is remembered between visits.
+
+**How the app changes with the choice** (`app/js/profiles.js` holds one profile per option; "Other" uses a
+generic profile):
+- **Every Claude prompt** gets two lines: what this kind of site needs, and what the objective rewards.
+  The Score is therefore objective-aware (for example enrolments reward course and program keywords,
+  local visibility rewards service-plus-place keywords, ad revenue rewards volume and Traffic Potential).
+- **Competitors** (stages 1, 2 and 3) are chosen for the site type, for example software vendors and review
+  sites for SaaS, or nearby competitors and map listings for a local business.
+- **Cluster themes, site structure, content plan and on-page priorities** follow how that kind of site is
+  organised; **the 8 KPIs** suit the objective and type (calls and direction requests for local, sign-ups
+  for SaaS, donations for a non-profit, and so on).
+- **Stage 3** recommends a strategy focus for the objective and preselects it (labelled "Recommended for
+  your objective"): Low-KD first for brand visibility, enrolments, leads, conversions and local; Balanced
+  for organic traffic and authority; Volume first for ad or affiliate revenue. The methodology table's
+  "Search intent" and "Brand relevance" rows follow the objective as well.
+- No new Claude calls: a full run is still about 9.
+
+**Verified** with the browser test and a stand-in for Claude: all 10 and 9 radios appear; each profile's text
+reaches the right prompts; the recommended focus and methodology change with the objective; Other is
+validated, sent through, shown in the badges and the PDF, and restored after a reload; the earlier suites still
+pass. **Not verified:** how well real Claude replies adapt to each profile. The guidance is wording in the
+prompts, so it steers the output but does not guarantee it.
