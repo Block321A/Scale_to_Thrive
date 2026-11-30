@@ -494,8 +494,7 @@ That is the end of the response.
 3. **Form 2 (three fields):** website URL, target market priority, keyword data source
    → **Continue to Keyword Filtering →**
 4. **Stage 2, filtered keyword exploration:** 50–100 keywords, grouped, with opportunity
-   scoring and a final priority list. *Not captured in any screenshot; this is where the
-   nine-column Ahrefs-style table most plausibly belongs.*
+   scoring and a final priority list. *Captured in Addition 6 (references 12–16).*
 
 #### What this settles and what it leaves open
 
@@ -506,7 +505,165 @@ That is the end of the response.
   markets (India + Worldwide / India only / Worldwide only); form 2 picks their order or
   weight. Whether form 2 should still appear when form 1 picked a single market is not
   shown. A reasonable assumption is to skip that field in that case.
-- **Stage 2 output is not shown.** Its layout, columns and size are unknown beyond the
-  one-line description. The nine requested columns are the best guide.
+- **Stage 2 output:** now shown in part; see Addition 6.
 - **How the estimates and live competitor research are produced inside an artifact** is a
   technical question for the build, not something the screenshots answer.
+
+### Addition 6 — stage 2 output: the keyword database
+
+References: [`12`](references/12-chatgpt-stage2-database-header-and-config.webp),
+[`13`](references/13-chatgpt-stage2-serp-validation.webp),
+[`14`](references/14-chatgpt-stage2-metric-legend-priority-classes.webp),
+[`15`](references/15-chatgpt-stage2-cluster-a-brand.webp) and
+[`16`](references/16-chatgpt-stage2-cluster-b-it-training.webp). This is the result
+produced after form 2 (reference 11). The screenshots stop at the start of cluster C, so
+the **rest of the database is not captured**: clusters C onward are missing.
+
+#### Page layout, top to bottom
+
+1. A small "Worked for 1m 38s ›" line (collapsed progress indicator).
+2. **Title:** "Scale to Thrive – SEO Keyword Database (Stage 2)", with three badge pills:
+   green **60 target keywords**, blue **India + Worldwide**, grey **Estimated metrics**.
+3. **Research configuration** — a Setting | Selection table that echoes every answer:
+
+   | Setting | Selection |
+   |---------|-----------|
+   | Seed keyword | Scale to Thrive |
+   | Website URL | Not provided |
+   | Website category | Educational website |
+   | Market | India + Worldwide |
+   | Market priority | Equal |
+   | Primary objective | Brand visibility |
+   | Keyword difficulty | All levels |
+   | Search volume | All levels |
+   | Data source | Research-based estimates |
+
+   The first six rows come from forms 1 and 2. **"Keyword difficulty: All levels" and
+   "Search volume: All levels" were not asked in either form we have seen** (see open
+   questions below).
+4. **How to read this database** — bullets defining the columns: *India SV* (estimated
+   monthly searches in India); *Global SV* (estimated worldwide monthly searches,
+   including India); *KD* (estimated difficulty on an Ahrefs-style 0–100 scale); *CPC*
+   (indicative estimated USD cost per click). More bullets may follow, cut off. A
+   disclaimer paragraph follows, of which only the end is legible: "…measurements. Actual
+   search volume may be zero for some long-tail and branded queries."
+5. **"1. Market and SERP validation"** — "The public search results provide useful
+   evidence about the competitive landscape:" with a linked-organisation table:
+
+   | Organization | Observed positioning | Opportunity for Scale to Thrive |
+   |--------------|----------------------|----------------------------------|
+   | Infosys Springboard | Digital skills and graduate learning | Beginner-friendly practical curriculum |
+   | PwC | Career readiness and industry skills | Structured career preparation |
+   | NIELIT | Formal technical courses | Practical learning and project-based differentiation |
+   | Dr. Reddy's Foundation | Employability and technical skills | Combine technical and workplace readiness |
+
+   Then: "These are verified examples of competing content and positioning, not proof of
+   their rankings for every keyword." (source chip), and "An important market insight:
+   India's skill-development strategy increasingly emphasizes employer relevance,
+   employability outcomes and career progression. Scale to Thrive should communicate
+   learning outcomes rather than simply list course topics." (source chip, NITI Aayog).
+6. **"2. Filtered keyword database – 60 keywords"**, which holds:
+   - **Metric legend** (Metric | Interpretation): India SV — estimated searches/month in
+     India · Global SV — estimated worldwide searches/month, including India · KD —
+     estimated difficulty, 0–100 · CPC — estimated advertising cost, USD · **Score —
+     strategic opportunity, 0–100**
+   - **Priority classification**, four coloured pills:
+     **P1** (green) Score 85–100: Target first · **P2** (blue) 75–84: Strong targets ·
+     **P3** (orange) 65–74: Secondary targets · **P4** (grey) below 65: Longer-term targets
+   - **Cluster tables**, each with a heading, count badge, table and an **SEO action**
+     paragraph.
+
+#### Cluster table columns
+
+**Keyword | India SV | Global SV | KD | CPC $ | Intent | Score** — numeric columns
+right-aligned. Intent is abbreviated **Nav / Comm / Info**. CPC is a USD range. Volume
+bands and KD ranges as in Addition 1. Rows are ordered by theme, not by score.
+
+#### Cluster A – Brand keywords
+
+Badges: green "8 keywords", green "Brand ownership priority".
+
+| Keyword | India SV | Global SV | KD | CPC $ | Intent | Score |
+|---------|----------|-----------|----|-------|--------|-------|
+| scale to thrive | 0–10 | 0–10 | 0–5 | 0.05–0.30 | Nav | 95 |
+| scale to thrive program | 0–10 | 0–10 | 0–5 | 0.05–0.30 | Nav | 94 |
+| scale to thrive training | 0–10 | 0–10 | 0–5 | 0.10–0.50 | Comm | 93 |
+| scale to thrive course | 0–10 | 0–10 | 0–5 | 0.10–0.50 | Comm | 91 |
+| scale to thrive IT program | 0–10 | 0–10 | 0–5 | 0.10–0.50 | Comm | 92 |
+| scale to thrive for freshers | 0–10 | 0–10 | 0–5 | 0.10–0.50 | Comm | 90 |
+| scale to thrive curriculum | 0–10 | 0–10 | 0–5 | 0.05–0.30 | Info | 86 |
+| scale to thrive reviews | 0–10 | 0–10 | 0–10 | 0.05–0.50 | Info | 84 |
+
+**SEO action:** "Build one authoritative brand landing page that answers what the program
+is, who it is for, what students learn, how it works and what career pathways it
+supports. Do not create eight thin pages for these variations. They belong on one strong
+branded page."
+
+#### Cluster B – IT training and fresher career keywords
+
+Badge: green "10 keywords".
+
+| Keyword | India SV | Global SV | KD | CPC $ | Intent | Score |
+|---------|----------|-----------|----|-------|--------|-------|
+| IT training for freshers | 100–1K | 1K–10K | 30–45 | 0.30–2.00 | Comm | 82 |
+| job oriented courses for freshers | 1K–10K | 1K–10K | 40–60 | 0.50–2.50 | Comm | 72 |
+| IT skills for freshers | 1K–10K | 10K–100K | 40–60 | 0.20–1.50 | Info | 78 |
+| industry ready training for freshers | 10–100 | 100–1K | 20–35 | 0.30–1.50 | Comm | 86 |
+| practical IT training for freshers | 10–100 | 100–1K | 20–35 | 0.30–1.50 | Comm | 88 |
+| technical training for graduates | 100–1K | 1K–10K | 30–45 | 0.30–1.50 | Comm | 79 |
+| IT career roadmap for freshers | 100–1K | 1K–10K | 25–40 | 0.10–1.00 | Info | 85 |
+| IT courses after graduation | 1K–10K | 1K–10K | 40–60 | 0.50–2.50 | Comm | 72 |
+| IT course for non-IT graduates | 100–1K | 1K–10K | 25–40 | 0.30–1.50 | Comm | 87 |
+| employability skills for graduates | 100–1K | 1K–10K | 35–50 | 0.20–1.50 | Info | 77 |
+
+**SEO action:** "Create a dedicated landing page around IT training for freshers.
+Supporting articles should cover career roadmaps, non-IT graduate pathways and industry
+readiness."
+
+#### Cluster C – Python training keywords
+
+Heading and a green "10 keywords" badge only. Table not captured. Clusters A, B and C
+total 28 of the 60 keywords; the other 32 are in clusters not captured.
+
+#### Observations from the data
+
+- **Estimates move between stages.** The same keyword gets different numbers in stage 1
+  and stage 2. "IT skills for freshers": Global `1K–10K`, KD `30–50` in stage 1; Global
+  `10K–100K`, KD `40–60` in stage 2. "industry ready training for freshers": KD `25–45`
+  in section 4 of stage 1; `20–35` here. "practical IT training for freshers": `15–35`
+  then `20–35`. "IT course for non-IT graduates": KD `25–45` then `25–40`. The brand
+  cluster also grew from 6 keywords to 8 (added *curriculum* and *reviews*).
+- **Score is not driven by volume.** Brand terms with volume `0–10` score 84–95, while
+  "IT skills for freshers" (the highest-volume keyword in cluster B) scores 78. The score
+  seems to favour fit with the objective (here, brand visibility) and low KD. That is an
+  inference from the numbers; the screenshots do not state the formula.
+- **Priority classes can be derived from Score** using the bands above; no P-label
+  column appears in the cluster tables shown.
+- **Every cluster ends with a concrete page-level action**, not just data.
+
+#### What this means for the build (interpretation, to confirm)
+
+- **Table columns.** Stage 2's table has seven columns: Keyword, India SV, Global SV,
+  KD, CPC, Intent, Score. It has no Traffic Potential, SERP Opportunities or Ranking
+  Difficulty. The owner's nine columns are therefore a superset. Proposed: the nine
+  requested columns, plus **Score** and the derived **P1–P4** priority, since Score
+  drives the whole stage 2 report. Please confirm.
+- **Report structure for stage 2:** badges and configuration echo → how to read → market
+  and SERP validation → metric legend and priority classes → clusters (heading, badges,
+  table, SEO action).
+- **Keep estimates stable.** Because estimates changed between stages, the build should
+  generate the database once per run and reuse it, so a keyword never shows two different
+  values in one session.
+- **Keep the labelling.** The "Estimated metrics" badge, the "Estimated" wording in the
+  legend and the "verified examples, not proof of rankings" caveat all carry over.
+
+#### New open questions
+
+- **Where do "Keyword difficulty: All levels" and "Search volume: All levels" come from?**
+  The button on form 2 is "Continue to *Keyword Filtering*", which hints at a filtering
+  step (KD and volume filters) that we have not seen, or these may just be defaults. If a
+  filter step exists, please send its screenshot.
+- **Remaining clusters.** Which clusters make up the other 32 keywords (the earlier
+  stage 1 clusters suggest Linux and Shell Scripting, REST API and AWS S3, career
+  preparation), and does anything follow the last cluster (a final priority list was
+  promised in section 10)? Please send the next scroll positions.
