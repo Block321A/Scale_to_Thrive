@@ -211,7 +211,10 @@ section 4, section 5, start of section 6). Same ChatGPT conversation.
 | 5 | Keyword cluster structure | below |
 | 6 | Recommended content and ranking opportunities | Addition 3 / reference 07 |
 | 7 | India vs Worldwide strategy | Addition 3 / reference 08 |
-| 8+ | unknown (the last screenshot ends at the end of section 7's card) | no |
+| 8 | SEO implementation priorities | Addition 4 / reference 09 |
+| 9 | Actual metrics vs estimated metrics | Addition 4 / reference 10 |
+| 10 | Next stage – Filtered keyword exploration | Addition 4 / reference 10 (cut off mid-question) |
+| 11+ | unknown (the last screenshot ends at "Before that, I need one important detail:") | no |
 
 #### 4. Keyword opportunity analysis
 
@@ -362,3 +365,87 @@ tutorial-style informational phrases.
   how, so that is still open.
 - Section 7's reasons are written as one-line recommendations, matching the "assessment"
   and "recommendation" style in sections 2 and 4.
+
+### Addition 4 — implementation priorities, metric status, and the next stage
+
+Owner feedback after Addition 3: *"you are understanding the process right."* That is a
+general confirmation of the overall process. It does not answer the specific "to confirm"
+questions above (nine columns per cluster, keyword vs content intent, data source), so
+those stay open.
+
+References: [`09`](references/09-chatgpt-section-8-implementation-priorities.webp)
+(section 8) and [`10`](references/10-chatgpt-sections-9-10-metric-status-and-next-stage.webp)
+(sections 9 and 10). Same ChatGPT conversation.
+
+#### 8. SEO implementation priorities
+
+Columns: **Activity | Priority | Purpose**. Eight rows, ordered Critical, then High, then
+Medium.
+
+| Activity | Priority | Purpose |
+|----------|----------|---------|
+| Brand homepage optimization | Critical | Own branded searches |
+| Program landing page | Critical | Explain the complete program |
+| Python and Linux landing pages | High | Attract relevant searches |
+| Technical tutorial articles | High | Build organic visibility |
+| FAQ content | High | Address student questions |
+| Internal linking | High | Distribute page authority |
+| LinkedIn and YouTube brand presence | Medium | Strengthen brand discovery |
+| Backlinks from relevant education websites | Medium | Improve authority |
+
+Followed by two ready-to-use snippets, shown in code formatting:
+
+- **Suggested homepage SEO title:**
+  `Scale to Thrive | Practical IT Training Program for Freshers`
+- **Suggested meta description:**
+  `Build practical IT skills with Scale to Thrive. Learn Python, Linux, Shell Scripting,
+  REST APIs and AWS fundamentals through structured training and hands-on learning.`
+
+A thin rule closes the section.
+
+#### 9. Actual metrics vs estimated metrics
+
+A transparency table: **Metric | Current research status**. This is the same honesty note
+from the top of the result (reference 02), now stated per metric.
+
+| Metric | Current research status |
+|--------|-------------------------|
+| Search volume – India | Estimated |
+| Search volume – Worldwide | Estimated |
+| Keyword Difficulty | Estimated |
+| CPC | Estimated |
+| Global volume | Estimated |
+| Traffic Potential | Not verified |
+| Search intent | Research-based classification |
+| Competitor content | Verified through public search |
+| Actual Ahrefs ranking data | Not available |
+
+Closing line: *"For actual Ahrefs metrics, we need an Ahrefs CSV export containing Search
+Volume, KD, CPC, Global Volume and SERP information."*
+
+So the reference process names its own route to real numbers: the user supplies an Ahrefs
+CSV export with those five fields.
+
+#### 10. Next stage – Filtered keyword exploration
+
+*"I recommend proceeding to a more detailed keyword database with 50–100 keywords,
+keyword grouping, opportunity scoring and a final priority list."* It then begins a
+follow-up question: *"Before that, I need one important detail:"* The screenshot ends
+there, so **the detail it asks for is not captured yet**.
+
+#### What this adds for the build (interpretation, to confirm)
+
+- The process has **two stages**. Stage 1 is the overview report (sections 1–9). Stage 2
+  is a filtered exploration: 50–100 keywords, grouping, opportunity scoring and a final
+  priority list. Stage 2 is gated by a **follow-up question** to the user, which we have
+  not seen yet. The intake form (four questions) is therefore not the only question the
+  tool asks.
+- The **per-metric status labels** map onto the nine target columns: Volume, KD, CPC and
+  Global Volume are *Estimated*; Traffic Potential is *Not verified*; Search Intent is
+  *Research-based classification*. A natural design is a small status tag on each column
+  header, switching to *Verified* when real data is supplied.
+- The **Ahrefs CSV export** is the reference's own way to get real metrics. That makes
+  CSV import a candidate answer to the open data-source question, alongside live API keys.
+  The decision is still the owner's.
+- Section 8 adds a **prioritised action list** and **ready-made SEO title and meta
+  description**, so the output covers on-page copy, not only keyword data.
