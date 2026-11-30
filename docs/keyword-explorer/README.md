@@ -516,8 +516,9 @@ References: [`12`](references/12-chatgpt-stage2-database-header-and-config.webp)
 [`14`](references/14-chatgpt-stage2-metric-legend-priority-classes.webp),
 [`15`](references/15-chatgpt-stage2-cluster-a-brand.webp) and
 [`16`](references/16-chatgpt-stage2-cluster-b-it-training.webp). This is the result
-produced after form 2 (reference 11). The screenshots stop at the start of cluster C, so
-the **rest of the database is not captured**: clusters C onward are missing.
+produced after form 2 (reference 11). These screenshots stop at the start of cluster C,
+so the **cluster C table and clusters D onward are not captured**. The later sections of
+the stage 2 report (sections 4 to 8) are in Addition 7.
 
 #### Page layout, top to bottom
 
@@ -663,7 +664,165 @@ total 28 of the 60 keywords; the other 32 are in clusters not captured.
   The button on form 2 is "Continue to *Keyword Filtering*", which hints at a filtering
   step (KD and volume filters) that we have not seen, or these may just be defaults. If a
   filter step exists, please send its screenshot.
-- **Remaining clusters.** Which clusters make up the other 32 keywords (the earlier
-  stage 1 clusters suggest Linux and Shell Scripting, REST API and AWS S3, career
-  preparation), and does anything follow the last cluster (a final priority list was
-  promised in section 10)? Please send the next scroll positions.
+- **Remaining clusters.** Which clusters make up the other 32 keywords? Addition 7 shows
+  the report has 6 clusters in total, so three more (D–F) are missing. Please send the
+  next scroll positions. (What follows the clusters is answered in Addition 7.)
+
+### Addition 7 — how stage 2 finishes: mapping, strategy, roadmap, KPIs, final assessment
+
+References: [`17`](references/17-chatgpt-stage2-section-4-url-mapping.webp),
+[`18`](references/18-chatgpt-stage2-sections-5-6-targeting-and-roadmap.webp),
+[`19`](references/19-chatgpt-stage2-sections-6-7-roadmap-and-kpis.webp),
+[`20`](references/20-chatgpt-stage2-sections-7-8-kpis-and-assessment-start.webp) and
+[`21`](references/21-chatgpt-stage2-section-8-final-research-assessment.webp). Same
+conversation, continuing directly after the cluster tables of Addition 6. Owner's note:
+"see how its finalizing final results."
+
+#### Stage 2 section outline (as known)
+
+| # | Section | Captured |
+|---|---------|----------|
+| 1 | Market and SERP validation | Addition 6 |
+| 2 | Filtered keyword database – 60 keywords (6 clusters) | A, B in Addition 6; C–F missing |
+| 3 | *Title not captured.* Contains a numbered list of three categories, the third being "Career-related searches" | last item only |
+| 4 | Recommended website keyword mapping | below |
+| 5 | India and worldwide targeting strategy | below |
+| 6 | Suggested 90-day content roadmap | below |
+| 7 | What should be measured? | below |
+| 8 | Final research assessment, ending with "My recommendation" | below, recommendation text missing |
+
+#### 3. (title missing) — only the tail is visible
+
+Reference 17 opens with the last list item: "**3. Career-related searches:** Reach
+learners who are actively exploring their first IT career." Then: "The third category can
+attract relevant users even before they know the Scale to Thrive brand." The first two
+items and the section title are not captured. The final assessment's "15 initial priority
+targets" probably comes from this section, but that is a guess.
+
+#### 4. Recommended website keyword mapping
+
+Lead-in: "Avoid publishing multiple pages targeting the same keyword. Use one primary page
+per search intent." Table: **Proposed URL | Primary keyword | Supporting keywords**, with
+URLs in code formatting.
+
+| Proposed URL | Primary keyword | Supporting keywords |
+|--------------|-----------------|---------------------|
+| `/` | Scale to Thrive | Scale to Thrive program |
+| `/it-training-for-freshers/` | IT training for freshers | Industry-ready training |
+| `/python-training/` | Python training for freshers | Python practical training |
+| `/linux-training/` | Linux training for beginners | Linux course for freshers |
+| `/shell-scripting/` | Shell scripting for beginners | Bash scripting |
+| `/rest-api-training/` | REST API for beginners | REST API with Python |
+| `/aws-s3-training/` | AWS S3 for beginners | S3 bucket tutorial |
+| `/career-roadmap/` | IT career roadmap for freshers | Entry-level IT skills |
+| `/projects/` | IT projects for freshers | Python automation projects |
+
+Caveat line: "These are proposed URL structures, not existing website pages." (The website
+URL was "Not provided" in form 2, so nothing could be checked against a real site.)
+
+#### 5. India and worldwide targeting strategy
+
+Lead-in: "Since you selected equal priority, I recommend a single strong English-language
+content strategy initially." Two side-by-side cards:
+
+| India SEO (green) | Worldwide SEO (blue) |
+|-------------------|----------------------|
+| **50%** — Strategic effort allocation | **50%** — Strategic effort allocation |
+| Freshers · Graduates · Non-IT students · Entry-level IT careers | Technical tutorials · Python projects · Linux guides · REST API and AWS |
+
+Then two notes: "These percentages represent the proposed content effort, not expected
+traffic distribution." and "Do not create duplicate India and global pages just to target
+different countries. Add genuine local context where it benefits readers."
+
+The 50/50 split follows from form 2's **Equal priority** answer. How "India first" or
+"Worldwide first" would change the split is not shown.
+
+#### 6. Suggested 90-day content roadmap
+
+Columns: **Period | Work | Target**.
+
+| Period | Work | Target |
+|--------|------|--------|
+| Days 1–15 | Brand homepage and program page | 2 pages |
+| Days 16–30 | Python and Linux landing pages | 2 pages |
+| Days 31–45 | Shell scripting and REST API | 2 pages |
+| Days 46–60 | AWS S3 and career roadmap | 2 pages |
+| Days 61–75 | Technical tutorials and projects | 5 articles |
+| Days 76–90 | Internal links, content refresh and authority building | Optimization |
+
+Small-print line: "This is a production plan, not a promise of rankings within 90 days."
+
+#### 7. What should be measured?
+
+"Once the website is live, track these indicators in Google Search Console and GA4."
+Columns: **KPI | What it tells you**.
+
+| KPI | What it tells you |
+|-----|-------------------|
+| Branded impressions | Whether people are discovering Scale to Thrive |
+| Branded clicks | Whether people are visiting after searching the brand |
+| Non-branded impressions | Whether educational content is gaining visibility |
+| Organic clicks | Actual search traffic |
+| Average position | Search visibility trend |
+| CTR | How effectively titles attract clicks |
+| Returning visitors | Whether users return to the brand |
+| Enquiry conversions | Whether visitors become prospective learners |
+
+A horizontal rule closes the section.
+
+#### 8. Final research assessment
+
+A bordered summary card titled **"Scale to Thrive SEO opportunity"**, with four stat
+tiles, then a status table.
+
+| Stat | Value | Colour |
+|------|-------|--------|
+| Keywords researched | 60 | green |
+| Keyword clusters | 6 | green |
+| Initial priority targets | 15 | white |
+| Days in initial plan | 90 | white |
+
+**Metric verification status** — Metric | Status, with a coloured pill per status:
+
+| Metric | Status | Pill colour |
+|--------|--------|-------------|
+| Search volumes | Estimated | orange |
+| KD | Estimated | orange |
+| CPC | Estimated | orange |
+| Keyword intent | Analyst classified | blue |
+| Competitor positioning | Publicly verified | green |
+| Actual ranking positions | Not available | grey |
+
+Below the card is a heading **"My recommendation"**; its text is cut off at the bottom of
+reference 21, so **the recommendation itself, and anything after it, is not captured**.
+
+#### Observations
+
+- **The result is a dashboard-style close.** The report ends with headline numbers and an
+  honesty table, not with more tables of keywords.
+- **Four status labels with fixed colours** are now clear: *Estimated* (orange),
+  *Analyst classified* (blue), *Publicly verified* (green), *Not available* (grey). This
+  is a firmer version of the section 9 table in stage 1, with slightly different wording
+  ("Analyst classified" for "Research-based classification", "Publicly verified" for
+  "Verified through public search").
+- **The "this is not X" caveat repeats on every plan-like element:** "not existing website
+  pages", "not expected traffic distribution", "not a promise of rankings within 90
+  days", "not proof of their rankings for every keyword". That voice should carry over.
+- **The 15 priority targets, the 90 days and the 6 clusters tie the summary to earlier
+  sections.** The summary numbers should be computed from the report, not typed in.
+- **Form answers show up downstream.** Market priority (Equal) sets the 50/50 split; the
+  missing website URL is why the URLs are labelled proposed; the objective (Brand
+  visibility) shapes the brand-first roadmap.
+
+#### What this means for the build (interpretation, to confirm)
+
+- **Scope.** The full reference is a long report: stage 1 (10 sections) and stage 2 (8
+  sections, 60 keywords in 6 clusters), plus two forms. The owner's nine-column table is
+  one part of it. Please confirm whether the build should reproduce the whole report or
+  centre on the keyword table, clusters and priority list, with the rest as a lighter
+  summary.
+- **A generated report needs one consistent dataset.** The summary counts, the URL mapping
+  and the roadmap all depend on the same keyword set, so the build should create it once
+  and derive every section from it (see the stability note in Addition 6).
+- **Still missing from the references:** cluster C table; clusters D–F; stage 2 section 3
+  (title and first two items); the text of "My recommendation"; anything after it.
