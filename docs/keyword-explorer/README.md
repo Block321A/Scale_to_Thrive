@@ -209,8 +209,9 @@ section 4, section 5, start of section 6). Same ChatGPT conversation.
 | 3 | *(not captured — no screenshot yet)* | no |
 | 4 | Keyword opportunity analysis | below |
 | 5 | Keyword cluster structure | below |
-| 6 | Recommended content and ranking opportunities | header row only |
-| 7+ | unknown | no |
+| 6 | Recommended content and ranking opportunities | Addition 3 / reference 07 |
+| 7 | India vs Worldwide strategy | Addition 3 / reference 08 |
+| 8+ | unknown (the last screenshot ends at the end of section 7's card) | no |
 
 #### 4. Keyword opportunity analysis
 
@@ -265,8 +266,7 @@ internal links pointing back to the main Scale to Thrive program page."*
 
 #### 6. Recommended content and ranking opportunities
 
-Only the table header is visible: **Content title | Target keyword | Search intent** (more
-columns may follow). Row content not captured.
+Header only in reference 06; the full table is in Addition 3 below.
 
 #### What this implies for the build (interpretation, to confirm)
 
@@ -281,3 +281,84 @@ columns may follow). Row content not captured.
   extra column is not yet decided.
 - Every strategic rating is labelled as the assistant's judgement, not Ahrefs data. Keep
   that wording pattern.
+
+### Addition 3 — content plan and India vs Worldwide strategy
+
+References: [`07`](references/07-chatgpt-section-6-content-plan.webp) (section 6, start of
+section 7) and [`08`](references/08-chatgpt-section-7-india-vs-worldwide.webp) (section 7).
+Same ChatGPT conversation.
+
+#### 6. Recommended content and ranking opportunities
+
+Columns: **Content title | Target keyword | Search intent**. Ten rows, one article or page
+per row, each mapped to a keyword from the earlier sections.
+
+| Content title | Target keyword | Search intent |
+|---------------|----------------|---------------|
+| Scale to Thrive – IT Training Program for Freshers | Scale to Thrive program | Navigational |
+| Best IT Skills for Freshers in 2027 | IT skills for freshers | Informational |
+| Python Roadmap for Freshers | Python course for freshers | Informational |
+| Why Every IT Fresher Should Learn Linux | Linux training for beginners | Informational |
+| 25 Essential Linux Commands for Beginners | Linux commands for beginners | Informational |
+| Shell Scripting Roadmap for Beginners | Shell scripting for beginners | Informational |
+| What Is a REST API? Beginner's Guide | REST API basics | Informational |
+| AWS S3 Explained with Practical Examples | AWS S3 for beginners | Informational |
+| How to Become a Python Automation Engineer | Python automation course | Informational |
+| How to Prepare for Your First IT Job | IT training for freshers | Informational |
+
+Closing line: *"The technical content should demonstrate practical expertise, not simply
+repeat definitions. For example, publish actual Python automation exercises, Linux command
+demonstrations and REST API examples."*
+
+Observations from comparing sections:
+- Search intent here describes the **content piece**, not the keyword. Several target
+  keywords were tagged *Commercial* in section 2 (Python course for freshers, Linux training
+  for beginners, Python automation course, IT training for freshers) but their articles are
+  tagged *Informational*. The build should decide whether to show keyword intent, content
+  intent, or both.
+- "REST API basics" appears as a target keyword here but is not in the cluster tables that
+  were captured.
+
+#### 7. India vs Worldwide strategy
+
+Two stacked blocks inside one bordered card, each with a coloured priority badge, five
+keywords, and a "Recommended:" line.
+
+**India targeting** — green badge **Primary priority**
+- IT training for freshers
+- Python course for freshers
+- Job-oriented IT courses
+- Linux training for beginners
+- IT skills after graduation
+
+*Recommended:* "Focus on Indian students, graduates and early-career professionals."
+
+**Worldwide targeting** — blue badge **Secondary priority**
+- Python programming for beginners
+- Linux fundamentals
+- Shell scripting tutorials
+- REST API tutorials
+- AWS S3 tutorials
+
+*Recommended:* "Publish English technical tutorials that can attract worldwide
+informational traffic." (A scroll arrow covers part of this line in the screenshot; the
+words "s th" in "tutorials that" are reconstructed.)
+
+The split follows a clear logic: India targets course-seeking, job-focused phrases
+("for freshers", "job-oriented", "after graduation"); Worldwide targets generic
+tutorial-style informational phrases.
+
+#### What this adds for the build (interpretation, to confirm)
+
+- The result is a **seven-section report**, not just a table: competitor analysis,
+  metrics by cluster, (section 3 unknown), ranked shortlist, site structure, content plan,
+  and geography strategy.
+- The **geography answer from the intake form drives section 7**. With "India +
+  Worldwide" selected, the tool produces separate India and Worldwide plans. "India only" or
+  "Worldwide only" would presumably collapse this to one block and change the volume
+  columns. Confirm.
+- The **website type** and **primary objective** answers presumably shape the framing
+  (this run: educational site, brand visibility). Nothing in the screenshots shows exactly
+  how, so that is still open.
+- Section 7's reasons are written as one-line recommendations, matching the "assessment"
+  and "recommendation" style in sections 2 and 4.
