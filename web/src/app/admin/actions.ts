@@ -263,6 +263,33 @@ export async function createCompany(f: FormData) {
   back("/admin/companies", invited.welcomed ? "Company created. Set-password email and welcome email sent." : "Company created. Set-password email sent, but the welcome email was not (the mailer settings are missing in Vercel).", invited.welcomed);
 }
 
+// Permanently removes a company: its login, its jobs and the students' applications to them.
+// Order matters: a job points at the login that posted it, so the company record (and with it the jobs) goes first.
+export async function deleteCompany(f: FormData) {
+  await requireRole("admin");
+  const id = str(f, "id");
+  const admin = createAdminClient();
+  const { data: company } = await admin.from("companies").select("id, name, user_id, logo_path").eq("id", id).single();
+  if (!company) return back("/admin/companies", "That company no longer exists", false);
+
+  const { error } = await admin.from("companies").delete().eq("id", id);
+  if (error) return back("/admin/companies", error.message, false);
+
+  // Delete the login too, but only if it really is a company login
+  const { data: profile } = await admin.from("profiles").select("role").eq("id", company.user_id).maybeSingle();
+  let loginNote = "";
+  if (profile?.role === "company") {
+    const { error: authError } = await admin.auth.admin.deleteUser(company.user_id);
+    if (authError) loginNote = ` The login could not be deleted (${authError.message}).`;
+  }
+  if (company.logo_path) await admin.storage.from("logos").remove([company.logo_path]);
+
+  revalidatePath("/admin/companies");
+  revalidatePath("/admin/jobs");
+  revalidatePath("/jobs");
+  back("/admin/companies", `${company.name} was deleted with its jobs and applications.${loginNote}`, !loginNote);
+}
+
 // ---- Admin-posted "Special" jobs ----------------------------------------
 export async function createSpecialJob(f: FormData) {
   const me = await requireRole("admin");

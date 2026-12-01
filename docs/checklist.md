@@ -184,3 +184,7 @@
 - [x] Admin enrollee list shows the average stars and flags "N completed need a rating".
 - [ ] **Run `supabase/add-milestone-ratings.sql` once** in the Supabase SQL Editor (adds the rating column and lets companies read their applicants' ratings). Until then, milestones save without stars.
 - Note: the category-wide "set a milestone" box changes the status only. Stars are given per student.
+
+## Delete a company (done)
+- [x] Admin -> Companies: each company has a **Delete company** button. A confirmation shows how many jobs and student applications will be removed with it. Deleting removes the company, its login, its jobs, the applications to those jobs and their history, and its logo. It cannot be undone. Students, other companies and admin Special jobs are not affected.
+- No database update is needed for this.

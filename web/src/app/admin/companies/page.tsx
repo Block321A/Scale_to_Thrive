@@ -1,13 +1,24 @@
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import Notice from "@/components/Notice";
-import { createCompany, resendLink } from "../actions";
-import { field, btn, btnGhost, card } from "@/lib/ui";
+import { createCompany, deleteCompany, resendLink } from "../actions";
+import ConfirmButton from "@/components/ConfirmButton";
+import { field, btn, btnGhost, btnDanger, card } from "@/lib/ui";
 
 export default async function Companies({ searchParams }: PageProps<"/admin/companies">) {
   const sp = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.from("companies").select("id, name, email, description, logo_path").order("created_at", { ascending: false });
+  const [{ data }, { data: jobRows }] = await Promise.all([
+    supabase.from("companies").select("id, name, email, description, logo_path").order("created_at", { ascending: false }),
+    supabase.from("jobs").select("company_id, job_applications(id)").not("company_id", "is", null),
+  ]);
+  // What deleting a company would also remove (shown in the confirmation)
+  const usage = new Map<string, { jobs: number; apps: number }>();
+  for (const j of (jobRows ?? []) as unknown as { company_id: string; job_applications: unknown[] }[]) {
+    const u = usage.get(j.company_id) ?? { jobs: 0, apps: 0 };
+    u.jobs++; u.apps += j.job_applications?.length ?? 0;
+    usage.set(j.company_id, u);
+  }
   const logo = (p: string) => supabase.storage.from("logos").getPublicUrl(p).data.publicUrl;
   return (
     <>
@@ -33,7 +44,16 @@ export default async function Companies({ searchParams }: PageProps<"/admin/comp
             <div className="min-w-0">
               <p className="font-semibold">{c.name}</p><p className="text-sm text-muted">{c.email}</p>
               <p className="mt-1 text-sm text-muted">{c.description}</p>
-              <form action={resendLink} className="mt-2"><input type="hidden" name="email" value={c.email} /><input type="hidden" name="from" value="/admin/companies" /><button className={btnGhost}>Resend set-password email</button></form>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <form action={resendLink}><input type="hidden" name="email" value={c.email} /><input type="hidden" name="from" value="/admin/companies" /><button className={btnGhost}>Resend set-password email</button></form>
+                <form action={deleteCompany}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <ConfirmButton
+                    className={btnDanger}
+                    message={`Delete ${c.name}?\n\nThis permanently removes its login, ${usage.get(c.id)?.jobs ?? 0} job${(usage.get(c.id)?.jobs ?? 0) === 1 ? "" : "s"} and ${usage.get(c.id)?.apps ?? 0} student application${(usage.get(c.id)?.apps ?? 0) === 1 ? "" : "s"} to those jobs. It cannot be undone.`}
+                  >Delete company</ConfirmButton>
+                </form>
+              </div>
             </div>
           </div>
         ))}
