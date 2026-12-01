@@ -164,3 +164,7 @@
 ## Job skills (done)
 - [x] Posting a job (company, or admin Special job) now asks for 1. Category (IT, Non-IT or Both, required) and 2. Skills, chosen from a dropdown filled from that category's milestones (`track_milestones`). Skills show as tags on the job in the student job list and the company's job list.
 - [ ] **Run `supabase/add-job-skills.sql` once** in the Supabase SQL Editor (adds the `skills` column). Until then jobs post fine without skills, and choosing skills shows a message to run it.
+
+## Company name in the header (done)
+- [x] A company login shows the company's name (for example "Anvesana TBI") in the website header. New companies get it automatically.
+- [ ] **Run `supabase/fix-company-names.sql` once** in the Supabase SQL Editor: fixes existing companies and keeps the name in sync if it is ever changed. The company must sign out and back in to see the new name.

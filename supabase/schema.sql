@@ -496,3 +496,24 @@ drop trigger if exists profiles_sync_role_claim on public.profiles;
 create trigger profiles_sync_role_claim
   after insert or update of role on public.profiles
   for each row execute function public.sync_role_claim();
+
+-- A company login shows the company's name; kept in sync by this trigger. Same as supabase/fix-company-names.sql
+create or replace function public.sync_company_name()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update auth.users
+     set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('full_name', new.name)
+   where id = new.user_id;
+  update public.profiles set full_name = new.name where id = new.user_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists companies_sync_name on public.companies;
+create trigger companies_sync_name
+  after insert or update of name on public.companies
+  for each row execute function public.sync_company_name();

@@ -168,6 +168,8 @@ export async function createCompany(f: FormData) {
   if (!invited.ok) return back("/admin/companies", invited.error, false);
   const uid = invited.userId;
   await admin.from("profiles").update({ role: "company", full_name: name }).eq("id", uid);
+  // The website header shows the name saved with the login, so make sure it is the company's name
+  await admin.auth.admin.updateUserById(uid, { user_metadata: { full_name: name } });
 
   let logo_path: string | null = null;
   const file = f.get("logo");
