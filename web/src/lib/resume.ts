@@ -14,6 +14,7 @@ export type ResumeInput = {
   github: string | null;
   details: Record<string, string | null>; // answers from the workshop application
   completedWeeks: number[];                // week numbers marked completed
+  weeks?: { week: number; title: string }[]; // the category's current milestones (falls back to the built-in list)
 };
 
 export type Resume = {
@@ -66,10 +67,12 @@ export function buildResume(i: ResumeInput): Resume {
   const skills = [...SKILL_GROUPS[i.track]];
   if (it && i.details.tools?.trim()) skills.push(["Additional tools (self-reported)", i.details.tools.trim()]);
 
-  const done = t.weeks.filter((w) => i.completedWeeks.includes(w.week)).map((w) => w.title);
+  const all = i.weeks?.length ? i.weeks : t.weeks;
+  const total = all.length;
+  const done = all.filter((w) => i.completedWeeks.includes(w.week)).map((w) => w.title);
   const training = [
-    `Scale to Thrive ${it ? "IT Skills Development Program" : "Advanced Excel and Corporate Readiness Program"}. 12-week hybrid program, ${t.hours} guided hours.`,
-    `Progress: ${done.length} of 12 weekly modules completed${done.length ? "" : " (in progress)"}.`,
+    `Scale to Thrive ${it ? "IT Skills Development Program" : "Advanced Excel and Corporate Readiness Program"}. ${total}-week hybrid program, ${t.hours} guided hours.`,
+    `Progress: ${done.length} of ${total} weekly modules completed${done.length ? "" : " (in progress)"}.`,
     ...(done.length ? [`Modules completed: ${done.join(", ")}.`] : []),
   ];
 
@@ -100,6 +103,7 @@ export function scoreResume(i: ResumeInput, r: Resume): { score: number; label: 
   const it = i.track === "it";
   const skillCount = r.skills.reduce((n, [, v]) => n + v.split(",").length, 0);
   const done = i.completedWeeks.length;
+  const total = i.weeks?.length || track(i.track).weeks.length;
   const hasGoal = !!i.goal && i.goal.trim().length >= 10;
   const github = (i.github ?? i.details.github_url ?? "").trim();
   const contactPts = (i.name ? 5 : 0) + (i.email ? 5 : 0) + (i.phone ? 5 : 0);
@@ -117,7 +121,7 @@ export function scoreResume(i: ResumeInput, r: Resume): { score: number; label: 
       tip: i.details.education_level && i.details.passout_year ? undefined : "Your application did not include your highest education and passing-out year. Ask the Scale to Thrive team to add them.",
     },
     { name: "Projects", got: Math.round(10 * Math.min(r.projects.length, 3) / 3), max: 10 },
-    { name: "Training progress", got: Math.round(10 * done / 12), max: 10, tip: done < 12 ? `Complete more weekly modules (${done} of 12 done). Your resume lists every module you complete.` : undefined },
+    { name: "Training progress", got: Math.round(10 * Math.min(done, total) / total), max: 10, tip: done < total ? `Complete more weekly modules (${done} of ${total} done). Your resume lists every module you complete.` : undefined },
     it
       ? { name: "Online profile (GitHub)", got: github ? 5 : 0, max: 5, tip: github ? undefined : "Add your GitHub link. Recruiters check it for IT roles." }
       : { name: "Communication level stated", got: i.details.english ? 5 : 0, max: 5, tip: i.details.english ? undefined : "State your English communication level." },

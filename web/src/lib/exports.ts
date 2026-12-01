@@ -60,7 +60,7 @@ export async function enrolleesSheet(supabase: SupabaseClient, track = ""): Prom
       name: p.full_name ?? "", email: p.email ?? "", phone: p.phone ?? "", track: trackName(e.track_id as string),
       college: e.college, level: det.education_level ?? "", branch: det.branch ?? "", passout: det.passout_year ?? "",
       eduStatus: det.education_status === "completed" ? "Completed" : det.education_status === "studying" ? "Studying" : "", city: e.city_state ?? "", dob: d(e.date_of_birth as string), gender: e.gender ?? "",
-      goal: e.career_goal ?? "", github: e.github_url ?? "", done: `${ms.filter((m) => m.status === "completed").length} of 12`,
+      goal: e.career_goal ?? "", github: e.github_url ?? "", done: `${ms.filter((m) => m.status === "completed").length} of ${ms.length || 12}`,
       joined: d(e.created_at as string),
     };
   });

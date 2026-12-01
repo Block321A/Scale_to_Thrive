@@ -132,7 +132,7 @@ export async function setTrackMilestone(f: FormData) {
   const status = str(f, "status");
   const week = Number(f.get("week"));
   const earlier = f.get("earlier") === "on";
-  if (!["it", "non-it", "all"].includes(scope) || !(status in MILESTONE_LABEL) || !Number.isInteger(week) || week < 1 || week > 12) {
+  if (!["it", "non-it", "all"].includes(scope) || !(status in MILESTONE_LABEL) || !Number.isInteger(week) || week < 1 || week > 52) {
     back("/admin/enrollees", "Choose a category, a week and a status", false);
   }
   const supabase = await createClient();
@@ -150,6 +150,63 @@ export async function setTrackMilestone(f: FormData) {
   back("/admin/enrollees", students
     ? `${earlier ? `Weeks 1 to ${week}` : `Week ${week}`} set to "${MILESTONE_LABEL[status]}" for ${students} ${who} student${students === 1 ? "" : "s"}`
     : `No ${who} students to update yet`);
+}
+
+// ---- Milestone editor ----------------------------------------------------
+const mBack = (track: string, msg: string, ok = true, week?: number) =>
+  redirect(`/admin/milestones?track=${track}&${ok ? "ok" : "err"}=${encodeURIComponent(msg)}${week ? `#w${week}` : ""}`);
+
+function milestoneInput(f: FormData) {
+  const track = str(f, "track");
+  const title = str(f, "title");
+  const details = str(f, "details");
+  if (track !== "it" && track !== "non-it") redirect("/admin/milestones?err=" + encodeURIComponent("Unknown category"));
+  if (!title) mBack(track, "Give the milestone a title", false);
+  if (title.length > 120) mBack(track, "The title is too long (120 characters at most)", false);
+  if (details.length > 600) mBack(track, "The details are too long (600 characters at most)", false);
+  return { track, title, details };
+}
+
+const milestoneDone = () => { revalidatePath("/", "layout"); revalidatePath("/admin/milestones"); };
+
+export async function saveMilestone(f: FormData) {
+  await requireRole("admin");
+  const { track, title, details } = milestoneInput(f);
+  const week = Number(f.get("week"));
+  const supabase = await createClient();
+  const { error } = await supabase.from("track_milestones").update({ title, details: details || null }).eq("track_id", track).eq("week", week);
+  milestoneDone();
+  mBack(track, error ? error.message : `Week ${week} saved`, !error, week);
+}
+
+export async function addMilestone(f: FormData) {
+  await requireRole("admin");
+  const { track, title, details } = milestoneInput(f);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("milestone_add", { p_track: track, p_title: title, p_details: details });
+  milestoneDone();
+  mBack(track, error ? error.message : `Added as Week ${data}. Students already in this category now see it as "Not started".`, !error, error ? undefined : Number(data));
+}
+
+export async function moveMilestone(f: FormData) {
+  await requireRole("admin");
+  const track = str(f, "track");
+  const week = Number(f.get("week"));
+  const dir = str(f, "dir") === "up" ? "up" : "down";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("milestone_move", { p_track: track, p_week: week, p_dir: dir });
+  milestoneDone();
+  mBack(track, error ? error.message : "Order changed. Student progress moved with each milestone.", !error, dir === "up" ? Math.max(week - 1, 1) : week + 1);
+}
+
+export async function deleteMilestone(f: FormData) {
+  await requireRole("admin");
+  const track = str(f, "track");
+  const week = Number(f.get("week"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("milestone_delete", { p_track: track, p_week: week });
+  milestoneDone();
+  mBack(track, error ? error.message : `Week ${week} removed. Later weeks moved up by one.`, !error);
 }
 
 export async function resendLink(f: FormData) {

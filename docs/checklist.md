@@ -168,3 +168,10 @@
 ## Company name in the header (done)
 - [x] A company login shows the company's name (for example "Anvesana TBI") in the website header. New companies get it automatically.
 - [ ] **Run `supabase/fix-company-names.sql` once** in the Supabase SQL Editor: fixes existing companies and keeps the name in sync if it is ever changed. The company must sign out and back in to see the new name.
+
+## Milestone modifier (done)
+- [x] Admin -> **Milestones**: edit the title and details of each week, add a week at the end, remove a week, and move a week up or down, separately for IT and Non-IT. Any number of weeks (up to 52).
+- [x] Student progress follows each change: new weeks start as "Not started" for students already enrolled, moved weeks keep their progress, removed weeks delete their progress (after a confirmation).
+- [x] The home page curriculum, week counts, student profile, resume, exports and the skills offered when posting jobs all read the milestones from the database.
+- [ ] **Run `supabase/add-milestone-editor.sql` once** in the Supabase SQL Editor (allows more than 12 weeks, makes progress follow changes, adds the add / move / remove functions).
+- [ ] A few fixed sentences still say "12-week" (website description, email text). Change them if the number of weeks changes.

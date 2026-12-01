@@ -21,6 +21,10 @@ export default async function Home() {
   }
   const team = [...teamMap.values()];
   const openTracks = tracks.filter((t) => t.applicationsOpen && t.seatsLeft > 0);
+  // Number of weeks follows the milestones the admin keeps (same for both categories in the usual case)
+  const counts = [...new Set(tracks.map((t) => t.weeks.length))];
+  const weeksText = counts.length === 1 ? `${counts[0]}-week` : "multi-week";
+  const weeksStat = counts.length === 1 ? String(counts[0]) : `${Math.min(...counts)}-${Math.max(...counts)}`;
 
   return (
     <>
@@ -36,7 +40,7 @@ export default async function Home() {
       <section className="px-5 pb-8 pt-8 md:hidden">
         <p className="text-xs font-semibold uppercase tracking-widest text-brown">Anvesana TBI · PES Trust</p>
         <h1 className="mt-3 text-[2.6rem] font-semibold leading-[1.05] tracking-tight">Great skills build great careers.</h1>
-        <p className="mt-4 text-lg leading-relaxed text-muted">Two 12-week hybrid chariots for engineering students and recent graduates, with real projects and expert trainers.</p>
+        <p className="mt-4 text-lg leading-relaxed text-muted">Two {weeksText} hybrid chariots for engineering students and recent graduates, with real projects and expert trainers.</p>
         <div className="mt-6 flex gap-3">
           <a href="#apply" className="rounded-full bg-accent px-6 py-3 font-medium text-white">Apply now</a>
           <a href="#tracks" className="rounded-full border border-black/15 px-6 py-3 font-medium">Explore chariots</a>
@@ -44,7 +48,7 @@ export default async function Home() {
         <div className="relative mt-8 h-64 overflow-hidden rounded-[28px] shadow-lg">
           <Image src="/images/hero-students.jpg" alt="Students collaborating around a laptop" fill priority sizes="100vw" className="object-cover" />
           <div className="absolute bottom-3 left-3 right-3 flex justify-between gap-2 rounded-2xl bg-white/95 p-3 text-center shadow">
-            <div className="flex-1"><p className="text-xl font-semibold text-navy">12</p><p className="text-xs text-muted">weeks</p></div>
+            <div className="flex-1"><p className="text-xl font-semibold text-navy">{weeksStat}</p><p className="text-xs text-muted">weeks</p></div>
             <div className="flex-1"><p className="text-xl font-semibold text-navy">2</p><p className="text-xs text-muted">tracks</p></div>
             <div className="flex-1"><p className="text-xl font-semibold text-navy">Hybrid</p><p className="text-xs text-muted">format</p></div>
           </div>
@@ -70,7 +74,7 @@ export default async function Home() {
             Great skills build great careers.
           </h1>
           <p className="mt-6 max-w-2xl text-xl text-white/85">
-            Two 12-week hybrid chariots for engineering students and recent graduates. Learn, practise, build and demonstrate, with real projects and expert trainers.
+            Two {weeksText} hybrid chariots for engineering students and recent graduates. Learn, practise, build and demonstrate, with real projects and expert trainers.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <a href="#apply" className="rounded-full bg-accent px-7 py-3 text-lg font-medium hover:bg-[#0077ed]">Apply now</a>
@@ -101,7 +105,7 @@ export default async function Home() {
               <h3 className="mt-2 px-8 text-3xl font-semibold leading-tight tracking-tight md:px-10">{t.tagline}</h3>
               <p className="mt-4 px-8 text-lg text-muted md:px-10">{t.summary}</p>
               <dl className="mt-8 grid grid-cols-3 gap-4 px-8 md:px-10">
-                <div><dd className="text-4xl font-semibold text-navy">12</dd><dt className="text-sm text-muted">weeks</dt></div>
+                <div><dd className="text-4xl font-semibold text-navy">{t.weeks.length}</dd><dt className="text-sm text-muted">weeks</dt></div>
                 <div><dd className="text-4xl font-semibold text-navy">{t.hours}</dd><dt className="text-sm text-muted">guided hours</dt></div>
                 <div><dd className="text-4xl font-semibold text-navy">{t.projects.length}</dd><dt className="text-sm text-muted">projects</dt></div>
               </dl>
@@ -142,7 +146,7 @@ export default async function Home() {
 
       {/* Curriculum */}
       <section id="curriculum" className="mx-auto max-w-6xl scroll-mt-[calc(8rem+1.5vh)] px-5 py-14 md:scroll-mt-[calc(5rem+1.5vh)] md:px-6 md:py-24">
-        <h2 className="text-[2rem] font-semibold leading-tight tracking-tight md:text-5xl">Twelve weeks, week by week.</h2>
+        <h2 className="text-[2rem] font-semibold leading-tight tracking-tight md:text-5xl">{counts.length === 1 ? `${counts[0]} weeks` : "Week"}, week by week.</h2>
         <TrackTabs labels={tracks.map((t) => t.name)}>
           {tracks.map((t) => (
             <div key={t.id}>

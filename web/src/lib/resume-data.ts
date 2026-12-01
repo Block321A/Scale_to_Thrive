@@ -5,7 +5,7 @@ import type { ResumeInput } from "@/lib/resume";
 type EnrolleeRow = { track_id: string; college: string; city_state: string | null; career_goal: string | null; github_url: string | null; details: unknown };
 
 // Builds the resume input from rows that are already loaded (no extra database calls).
-export function resumeInputFrom(me: Profile, e: EnrolleeRow, ms: { week: number; status: string }[]): ResumeInput {
+export function resumeInputFrom(me: Profile, e: EnrolleeRow, ms: { week: number; status: string }[], weeks?: { week: number; title: string }[]): ResumeInput {
   return {
     name: me.full_name ?? me.email,
     email: me.email,
@@ -17,14 +17,17 @@ export function resumeInputFrom(me: Profile, e: EnrolleeRow, ms: { week: number;
     github: e.github_url,
     details: (e.details ?? {}) as Record<string, string | null>,
     completedWeeks: ms.filter((m) => m.status === "completed").map((m) => m.week),
+    weeks,
   };
 }
 
 // Loads what the resume needs: the student's workshop application details and their progress (both queries run together).
 export async function loadResumeInput(supabase: SupabaseClient, me: Profile): Promise<ResumeInput | null> {
-  const [{ data: e }, { data: ms }] = await Promise.all([
+  const [{ data: e }, { data: ms }, { data: titles }] = await Promise.all([
     supabase.from("enrollees").select("track_id, college, city_state, career_goal, github_url, details").eq("id", me.id).single(),
     supabase.from("enrollee_milestones").select("week, status").eq("enrollee_id", me.id),
+    supabase.from("track_milestones").select("track_id, week, title").order("week"),
   ]);
-  return e ? resumeInputFrom(me, e as EnrolleeRow, (ms ?? []) as { week: number; status: string }[]) : null;
+  const mine = ((titles ?? []) as { track_id: string; week: number; title: string }[]).filter((t) => t.track_id === (e as EnrolleeRow | null)?.track_id);
+  return e ? resumeInputFrom(me, e as EnrolleeRow, (ms ?? []) as { week: number; status: string }[], mine) : null;
 }

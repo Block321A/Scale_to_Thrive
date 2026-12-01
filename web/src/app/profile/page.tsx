@@ -25,7 +25,7 @@ export default async function Profile() {
   if (meRow.role !== "enrollee") redirect(homeFor(meRow.role));
   const me = meRow;
   const titles = (allTitles ?? []).filter((t) => t.track_id === enrollee?.track_id);
-  const resumeInput = enrollee ? resumeInputFrom(me, enrollee, (ms ?? []) as { week: number; status: string }[]) : null;
+  const resumeInput = enrollee ? resumeInputFrom(me, enrollee, (ms ?? []) as { week: number; status: string }[], titles) : null;
   const ats = resumeInput ? scoreResume(resumeInput, buildResume(resumeInput)) : null;
   const track = (enrollee?.tracks as unknown as { name: string } | null)?.name ?? "";
   const status = new Map((ms ?? []).map((m) => [m.week, m.status]));
@@ -51,7 +51,7 @@ export default async function Profile() {
 
         <section className="mt-6 rounded-[28px] bg-white p-8">
           <h2 className="text-xl font-semibold">Chariot milestones · {track} track</h2>
-          <p className="text-sm text-muted">{done} of 12 weeks completed</p>
+          <p className="text-sm text-muted">{done} of {titles.length || 12} weeks completed</p>
           <div className="mt-4 h-2 rounded-full bg-surface"><div className="h-2 rounded-full bg-accent" style={{ width: `${(done / 12) * 100}%` }} /></div>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2">
             {(titles ?? []).map((t) => {

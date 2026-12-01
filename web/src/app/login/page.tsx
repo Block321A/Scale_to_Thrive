@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile, homeFor, type Role } from "@/lib/auth";
 import SubmitButton from "@/components/SubmitButton";
-import WarmUp from "@/components/WarmUp";
 import { preload } from "react-dom";
 import { supabaseConfigured } from "@/lib/supabase/env";
 import { sendPasswordLink } from "@/lib/invite";

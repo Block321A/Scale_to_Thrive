@@ -14,6 +14,8 @@ export default async function Enrollees({ searchParams }: PageProps<"/admin/enro
     .order("created_at", { ascending: false });
   const { data: titles } = await supabase.from("track_milestones").select("track_id, week, title").order("week");
 
+  const maxWeeks = Math.max(1, ...["it", "non-it"].map((t) => (titles ?? []).filter((x) => x.track_id === t).length));
+
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -41,7 +43,7 @@ export default async function Enrollees({ searchParams }: PageProps<"/admin/enro
           </select>
           <select name="week" required defaultValue="" className={field} aria-label="Week">
             <option value="" disabled>Week</option>
-            {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>Week {i + 1}</option>)}
+            {Array.from({ length: maxWeeks }, (_, i) => <option key={i + 1} value={i + 1}>Week {i + 1}</option>)}
           </select>
           <select name="status" required defaultValue="" className={field} aria-label="Status">
             <option value="" disabled>Status</option>
@@ -68,7 +70,7 @@ export default async function Enrollees({ searchParams }: PageProps<"/admin/enro
                 <tr key={e.id} className={tr}>
                   <td className={td}><p className="font-medium">{p?.full_name}</p><p className="text-muted">{p?.email}</p><p className="text-muted">{e.college}</p></td>
                   <td className={td} data-label="Track">{e.track_id === "it" ? "IT" : "Non-IT"}</td>
-                  <td className={td} data-label="Progress">{done} of 12 completed</td>
+                  <td className={td} data-label="Progress">{done} of {ms.length || 12} completed</td>
                   <td className={td}>
                     <div className="flex flex-wrap gap-2">
                       <a href={`?open=${e.id}`} className={btnGhost}>Milestones</a>
