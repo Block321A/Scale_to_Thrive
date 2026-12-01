@@ -188,3 +188,12 @@
 ## Delete a company (done)
 - [x] Admin -> Companies: each company has a **Delete company** button. A confirmation shows how many jobs and student applications will be removed with it. Deleting removes the company, its login, its jobs, the applications to those jobs and their history, and its logo. It cannot be undone. Students, other companies and admin Special jobs are not affected.
 - No database update is needed for this.
+
+## Job Match Maker and interview scheduling (done)
+- [x] Company portal -> **Job Match Maker**: lists the company's jobs. Opening a job shows students with **4 or more stars in at least one** of the job's skills, best match first. Each skill shows its stars and a label: **Strong** (4 to 5 stars), **Average** (3), **Poor** (below 3), or Not rated. Students are only suggested from the job's category (IT, Non-IT, or both).
+- [x] **Shortlist** button: creates the student's application for the job (stage Shortlisted), emails them, and lists them under **Applicants -> Hiring shortlist**. If the student already applied, their application is moved to Shortlisted and flagged the same way.
+- [x] Until shortlisted, a suggested student's email, phone and resume stay hidden (only name, college, category, photo and skill stars are shown).
+- [x] Moving a candidate to **Interview** asks for the **date and time (IST)** and where to join. They are saved, emailed to the student, and shown on the student's profile.
+- [x] A company can edit its job's category and skills from the Job Match Maker page (needed for jobs posted before skills existed).
+- [ ] **Run `supabase/add-job-matchmaker.sql` once** in the Supabase SQL Editor (also needs add-job-skills.sql and add-milestone-ratings.sql). Until then shortlisting and interview scheduling show a message asking for it.
+- [ ] Consent: the application form says details are shared "when I apply for jobs". The Match Maker shows a limited profile to companies before a student applies. Consider updating that wording.

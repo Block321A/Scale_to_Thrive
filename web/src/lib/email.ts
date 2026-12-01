@@ -44,7 +44,7 @@ export const mails = {
   received: (name: string, track: string) => T.applicationReceived(siteUrl, name, track),
   shortlisted: (name: string, track: string) => T.applicationShortlisted(siteUrl, name, track),
   rejected: (name: string, track: string) => T.applicationRejected(siteUrl, name, track),
-  jobShortlisted: (name: string, job: string, company: string) => T.jobShortlisted(siteUrl, name, job, company),
+  jobShortlisted: (name: string, job: string, company: string, matchedSkills?: string[]) => T.jobShortlisted(siteUrl, name, job, company, matchedSkills),
   jobApplied: (name: string, job: string, company: string) => T.jobApplied(siteUrl, name, job, company),
-  stage: (name: string, job: string, company: string, stage: string) => T.jobStage(siteUrl, name, job, company, stage),
+  stage: (name: string, job: string, company: string, stage: string, extra?: { when?: string; note?: string }) => T.jobStage(siteUrl, name, job, company, stage, extra),
 };

@@ -211,6 +211,9 @@ create table public.job_applications (
   enrollee_id  uuid not null references public.enrollees(id) on delete cascade,
   stage        public.job_stage not null default 'applied',
   note         text,
+  hiring_shortlist boolean not null default false,  -- shortlisted from the company's Job Match Maker
+  interview_at timestamptz,                         -- interview date and time (emailed to the student)
+  interview_note text,                              -- venue or meeting link
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now(),
   unique (job_id, enrollee_id)

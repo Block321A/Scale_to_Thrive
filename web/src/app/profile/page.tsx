@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import Stars from "@/components/Stars";
+import { formatIST } from "@/lib/time";
 import { averageRating, isRated, ratingWord, unratedCompleted } from "@/lib/ratings";
 import { redirect } from "next/navigation";
 import { getProfile, getUserId, homeFor } from "@/lib/auth";
@@ -21,7 +22,7 @@ export default async function Profile() {
     supabase.from("enrollees").select("track_id, college, city_state, career_goal, github_url, details, tracks(name)").eq("id", uid).single(),
     supabase.from("enrollee_milestones").select("*").eq("enrollee_id", uid),
     supabase.from("track_milestones").select("track_id, week, title").order("week"),
-    supabase.from("job_applications").select("id, stage, created_at, jobs(title, is_special, companies(name))").eq("enrollee_id", uid).order("created_at", { ascending: false }),
+    supabase.from("job_applications").select("*, jobs(title, is_special, companies(name))").eq("enrollee_id", uid).order("created_at", { ascending: false }),
   ]);
   if (!meRow) redirect("/login");
   if (meRow.role !== "enrollee") redirect(homeFor(meRow.role));
@@ -134,7 +135,13 @@ export default async function Profile() {
               const j = a.jobs as unknown as { title: string; is_special: boolean; companies: { name: string } | null };
               return (
                 <li key={a.id} className="flex items-center justify-between py-4">
-                  <div><p className="font-medium">{j.title}</p><p className="text-sm text-muted">{j.is_special ? "Scale to Thrive" : j.companies?.name}</p></div>
+                  <div>
+                    <p className="font-medium">{j.title}</p>
+                    <p className="text-sm text-muted">{j.is_special ? "Scale to Thrive" : j.companies?.name}{(a as { hiring_shortlist?: boolean }).hiring_shortlist ? " · shortlisted for you by the company" : ""}</p>
+                    {(a as { interview_at?: string | null }).interview_at && a.stage === "interview" && (
+                      <p className="mt-1 text-sm font-medium text-navy">Interview: {formatIST((a as { interview_at: string }).interview_at)}{(a as { interview_note?: string | null }).interview_note ? ` · ${(a as { interview_note: string }).interview_note}` : ""}</p>
+                    )}
+                  </div>
                   <div className="flex items-center gap-3"><a href={`/documents/job-application?id=${a.id}`} className="text-sm text-accent">Download application</a><span className="rounded-full bg-surface px-3 py-1 text-sm capitalize">{a.stage}</span></div>
                 </li>
               );

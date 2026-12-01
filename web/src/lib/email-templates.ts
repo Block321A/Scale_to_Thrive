@@ -61,7 +61,7 @@ const STAGES: Record<string, { subject: string; eyebrow: string; title: string; 
   rejected: { subject: "An update on your application", eyebrow: "Status: Not selected", title: "An update on your application", body: "The company has decided not to move forward with your application for this role. Please do not be discouraged. Keep building projects, and apply to other openings on the platform." },
 };
 
-export function jobStage(baseUrl: string, name: string, job: string, company: string, stage: string): Mail {
+export function jobStage(baseUrl: string, name: string, job: string, company: string, stage: string, extra?: { when?: string; note?: string }): Mail {
   const s = STAGES[stage] ?? { subject: "Application update", eyebrow: `Status: ${stage}`, title: "Your application status changed", body: `Your status is now ${stage}.` };
   return build(`${s.subject}: ${job}`, {
     baseUrl,
@@ -70,6 +70,9 @@ export function jobStage(baseUrl: string, name: string, job: string, company: st
     title: s.title,
     paragraphs: [
       `Hi ${esc(name.split(" ")[0])}, here is an update on <strong>${esc(job)}</strong> at <strong>${esc(company)}</strong>.`,
+      ...(stage === "interview" && extra?.when
+        ? [`<strong>Interview date and time</strong><br>${esc(extra.when)}` + (extra.note ? `<br><br><strong>Where or how to join</strong><br>${esc(extra.note)}` : "")]
+        : []),
       s.body,
     ],
     cta: { label: "View my applications", url: `${baseUrl}/profile` },
@@ -167,7 +170,7 @@ export function applicationShortlisted(baseUrl: string, name: string, track: str
   });
 }
 
-export function jobShortlisted(baseUrl: string, name: string, job: string, company: string): Mail {
+export function jobShortlisted(baseUrl: string, name: string, job: string, company: string, matchedSkills?: string[]): Mail {
   return build(`You are shortlisted: ${job}`, {
     baseUrl,
     preheader: `${company} has shortlisted you for ${job}.`,
@@ -175,6 +178,9 @@ export function jobShortlisted(baseUrl: string, name: string, job: string, compa
     title: "You have been shortlisted",
     paragraphs: [
       `Hi ${esc(name.split(" ")[0])}, <strong>${esc(company)}</strong> has shortlisted you for the <strong>${esc(job)}</strong> role.`,
+      ...(matchedSkills?.length
+        ? [`<strong>Why you?</strong><br>Your trainer star ratings stood out for: ${matchedSkills.map((s) => `<strong>${esc(s)}</strong>`).join(", ")}. You did not need to apply. The platform suggested your profile to the company.`]
+        : []),
       "<strong>What happens next</strong><br>&bull; The company may contact you by email or phone, so keep both handy.<br>&bull; Prepare by revisiting your chariot projects and being ready to explain your problem, approach, code and outcome.<br>&bull; We will email you again when the company moves you to the next stage.",
     ],
     cta: { label: "View my applications", url: `${baseUrl}/profile` },

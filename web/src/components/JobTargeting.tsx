@@ -7,9 +7,9 @@ import type { SkillOptions } from "@/lib/job-skills";
 type Cat = "" | "it" | "non-it" | "both";
 
 // Step 1: who the job is for (IT, Non-IT or both). Step 2: skills to pick, taken from that category's milestones.
-export default function JobTargeting({ options }: { options: SkillOptions }) {
-  const [cat, setCat] = useState<Cat>("");
-  const [picked, setPicked] = useState<string[]>([]);
+export default function JobTargeting({ options, initialCategory = "", initialSkills = [] }: { options: SkillOptions; initialCategory?: Cat; initialSkills?: string[] }) {
+  const [cat, setCat] = useState<Cat>(initialCategory);
+  const [picked, setPicked] = useState<string[]>(initialSkills);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
