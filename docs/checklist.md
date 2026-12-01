@@ -160,3 +160,7 @@
 - [x] Profile cover photo is a light WebP (117 KB instead of 307 KB) and is preloaded while the sign-in page is open.
 - [x] `/api/warm` endpoint plus a quiet background request wake the server before sign-in. Vercel's free plan only allows daily cron jobs, so for a steady keep-warm add a free uptime monitor (for example UptimeRobot, every 5 minutes) on `https://scaletothrive-web.vercel.app/api/warm`.
 - [x] Top progress bar and button spinners while pages and forms load. Nothing is shown for waits under 150 ms.
+
+## Job skills (done)
+- [x] Posting a job (company, or admin Special job) now asks for 1. Category (IT, Non-IT or Both, required) and 2. Skills, chosen from a dropdown filled from that category's milestones (`track_milestones`). Skills show as tags on the job in the student job list and the company's job list.
+- [ ] **Run `supabase/add-job-skills.sql` once** in the Supabase SQL Editor (adds the `skills` column). Until then jobs post fine without skills, and choosing skills shows a message to run it.

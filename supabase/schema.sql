@@ -191,6 +191,7 @@ create table public.jobs (
   track_id      text references public.tracks(id),   -- null = relevant to both tracks
   apply_by      date,
   external_url  text,
+  skills        text[] not null default '{}',          -- skills the job needs (from the chosen category's milestones)
   status        public.job_status not null default 'open',
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now(),

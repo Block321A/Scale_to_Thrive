@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { sendEmail, mails } from "@/lib/email";
 import { inviteUser, sendPasswordLink } from "@/lib/invite";
+import { asCategory, trackFor, allowedSkills, loadSkillOptions } from "@/lib/job-skills";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const back = (path: string, msg: string, ok = true) => redirect(`${path}?${ok ? "ok" : "err"}=${encodeURIComponent(msg)}`);
@@ -185,12 +186,17 @@ export async function createCompany(f: FormData) {
 export async function createSpecialJob(f: FormData) {
   const me = await requireRole("admin");
   const supabase = await createClient();
+  const category = asCategory(str(f, "category"));
+  if (!category) back("/admin/jobs", "Choose a category: IT, Non-IT or both", false);
+  const skills = allowedSkills(await loadSkillOptions(supabase), category!, f.getAll("skills").map(String));
   const { error } = await supabase.from("jobs").insert({
     is_special: true, company_id: null, posted_by: me.id,
     title: str(f, "title"), description: str(f, "description"), location: str(f, "location") || null,
-    track_id: str(f, "track_id") || null, apply_by: str(f, "apply_by") || null, external_url: str(f, "external_url") || null,
+    track_id: trackFor(category!), apply_by: str(f, "apply_by") || null, external_url: str(f, "external_url") || null,
+    ...(skills.length ? { skills } : {}),
   });
-  back("/admin/jobs", error ? error.message : "Special job posted", !error);
+  const msg = error ? (error.message.includes("skills") ? "Skills could not be saved yet: run the database update (add-job-skills.sql) first" : error.message) : "Special job posted";
+  back("/admin/jobs", msg, !error);
 }
 
 export async function setJobStatus(f: FormData) {

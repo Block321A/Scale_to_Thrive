@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail, mails } from "@/lib/email";
+import { asCategory, trackFor, allowedSkills, loadSkillOptions } from "@/lib/job-skills";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
@@ -13,12 +14,17 @@ export async function postJob(f: FormData) {
   const supabase = await createClient();
   const { data: company } = await supabase.from("companies").select("id").eq("user_id", me.id).single();
   if (!company) redirect("/company?err=" + encodeURIComponent("Company profile not found"));
+  const category = asCategory(str(f, "category"));
+  if (!category) redirect("/company?err=" + encodeURIComponent("Choose a category: IT, Non-IT or both"));
+  const skills = allowedSkills(await loadSkillOptions(supabase), category, f.getAll("skills").map(String));
   const { error } = await supabase.from("jobs").insert({
     company_id: company.id, is_special: false, posted_by: me.id,
     title: str(f, "title"), description: str(f, "description"), location: str(f, "location") || null,
-    track_id: str(f, "track_id") || null, apply_by: str(f, "apply_by") || null, external_url: str(f, "external_url") || null,
+    track_id: trackFor(category), apply_by: str(f, "apply_by") || null, external_url: str(f, "external_url") || null,
+    ...(skills.length ? { skills } : {}),
   });
-  redirect(error ? `/company?err=${encodeURIComponent(error.message)}` : "/company?ok=" + encodeURIComponent("Job posted"));
+  const msg = error ? (error.message.includes("skills") ? "Skills could not be saved yet: run the database update (add-job-skills.sql) first" : error.message) : "";
+  redirect(error ? `/company?err=${encodeURIComponent(msg)}` : "/company?ok=" + encodeURIComponent("Job posted"));
 }
 
 export async function toggleJob(f: FormData) {

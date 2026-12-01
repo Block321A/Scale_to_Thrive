@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import Notice from "@/components/Notice";
+import JobTargeting from "@/components/JobTargeting";
+import { loadSkillOptions } from "@/lib/job-skills";
 import { createSpecialJob, setJobStatus, deleteJob } from "../actions";
 import { field, btn, btnGhost, btnDanger, card, th, td, table, thead, tbody, tr } from "@/lib/ui";
 
@@ -8,7 +10,10 @@ type Row = { id: string; title: string; status: string; is_special: boolean; tra
 export default async function Jobs({ searchParams }: PageProps<"/admin/jobs">) {
   const sp = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.from("jobs").select("id, title, status, is_special, track_id, companies(name), job_applications(stage)").order("created_at", { ascending: false });
+  const [options, { data }] = await Promise.all([
+    loadSkillOptions(supabase),
+    supabase.from("jobs").select("id, title, status, is_special, track_id, companies(name), job_applications(stage)").order("created_at", { ascending: false }),
+  ]);
   const rows = (data ?? []) as unknown as Row[];
 
   // Track-wise report: how many enrollees applied and how many were selected
@@ -43,7 +48,7 @@ export default async function Jobs({ searchParams }: PageProps<"/admin/jobs">) {
         <h2 className="font-semibold sm:col-span-2">Post a Special job (by admin)</h2>
         <input name="title" required placeholder="Job title" className={field} />
         <input name="location" placeholder="Location" className={field} />
-        <select name="track_id" className={field}><option value="">Both tracks</option><option value="it">IT</option><option value="non-it">Non-IT</option></select>
+        <JobTargeting options={options} />
         <input name="apply_by" type="date" className={field} title="Last date to apply" />
         <input name="external_url" type="url" placeholder="External apply link (optional)" className={field + " sm:col-span-2"} />
         <textarea name="description" required rows={3} placeholder="Description" className={field + " sm:col-span-2"} />
