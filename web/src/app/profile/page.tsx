@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
+import Stars from "@/components/Stars";
+import { averageRating, isRated, ratingWord, unratedCompleted } from "@/lib/ratings";
 import { redirect } from "next/navigation";
 import { getProfile, getUserId, homeFor } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +19,7 @@ export default async function Profile() {
   const [meRow, { data: enrollee }, { data: ms }, { data: allTitles }, { data: apps }] = await Promise.all([
     getProfile(),
     supabase.from("enrollees").select("track_id, college, city_state, career_goal, github_url, details, tracks(name)").eq("id", uid).single(),
-    supabase.from("enrollee_milestones").select("week, status").eq("enrollee_id", uid),
+    supabase.from("enrollee_milestones").select("*").eq("enrollee_id", uid),
     supabase.from("track_milestones").select("track_id, week, title").order("week"),
     supabase.from("job_applications").select("id, stage, created_at, jobs(title, is_special, companies(name))").eq("enrollee_id", uid).order("created_at", { ascending: false }),
   ]);
@@ -25,10 +27,13 @@ export default async function Profile() {
   if (meRow.role !== "enrollee") redirect(homeFor(meRow.role));
   const me = meRow;
   const titles = (allTitles ?? []).filter((t) => t.track_id === enrollee?.track_id);
-  const resumeInput = enrollee ? resumeInputFrom(me, enrollee, (ms ?? []) as { week: number; status: string }[], titles) : null;
+  const resumeInput = enrollee ? resumeInputFrom(me, enrollee, (ms ?? []) as { week: number; status: string; rating?: number | null }[], titles) : null;
   const ats = resumeInput ? scoreResume(resumeInput, buildResume(resumeInput)) : null;
   const track = (enrollee?.tracks as unknown as { name: string } | null)?.name ?? "";
   const status = new Map((ms ?? []).map((m) => [m.week, m.status]));
+  const rating = new Map((ms ?? []).filter((m) => isRated(m)).map((m) => [m.week, m.rating as number]));
+  const skill = averageRating((ms ?? []) as { week: number; status: string; rating?: number | null }[]);
+  const waiting = unratedCompleted((ms ?? []) as { week: number; status: string; rating?: number | null }[]);
   const done = [...status.values()].filter((s) => s === "completed").length;
   const firstOpen = (titles ?? []).find((t) => status.get(t.week) !== "completed")?.week;
 
@@ -47,12 +52,30 @@ export default async function Profile() {
           <p className="text-muted">{track} track · {enrollee?.college}</p>
           <p className="mt-1 text-sm text-muted">{me.email}{me.phone ? ` · ${me.phone}` : ""}{enrollee?.city_state ? ` · ${enrollee.city_state}` : ""}</p>
           {enrollee?.career_goal && <p className="mt-3 text-sm">Goal: {enrollee.career_goal}</p>}
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-gradient-to-r from-[#fff8e6] to-[#fff1e6] px-5 py-4" aria-label="Skill rating">
+            {skill ? (
+              <>
+                <div className="flex items-baseline gap-2"><span className="text-5xl font-semibold leading-none tracking-tight">{skill.average.toFixed(1)}</span><span className="text-lg text-muted">/ 5</span></div>
+                <div>
+                  <Stars value={skill.average} size={30} />
+                  <p className="mt-1 text-sm"><strong>{ratingWord(skill.average)}</strong> <span className="text-muted">· your skill rating from {skill.count} completed skill{skill.count === 1 ? "" : "s"}</span></p>
+                </div>
+              </>
+            ) : (
+              <div>
+                <Stars value={0} size={30} />
+                <p className="mt-1 text-sm text-muted">Your skill rating appears here. You earn stars (1 to 5) for every skill you complete, and companies see them.</p>
+              </div>
+            )}
+          </div>
+          {waiting > 0 && <p className="mt-2 text-xs text-muted">{waiting} completed skill{waiting === 1 ? " is" : "s are"} waiting for a star rating from the team.</p>}
         </div>
 
         <section className="mt-6 rounded-[28px] bg-white p-8">
           <h2 className="text-xl font-semibold">Chariot milestones · {track} track</h2>
           <p className="text-sm text-muted">{done} of {titles.length || 12} weeks completed</p>
-          <div className="mt-4 h-2 rounded-full bg-surface"><div className="h-2 rounded-full bg-accent" style={{ width: `${(done / 12) * 100}%` }} /></div>
+          <div className="mt-4 h-2 rounded-full bg-surface"><div className="h-2 rounded-full bg-accent" style={{ width: `${(done / (titles.length || 12)) * 100}%` }} /></div>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2">
             {(titles ?? []).map((t) => {
               const s = status.get(t.week) ?? "not_started";
@@ -61,7 +84,12 @@ export default async function Profile() {
               return (
                 <li key={t.week} className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 text-sm">
                   <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${isDone ? "bg-accent text-white" : current || s === "in_progress" ? "bg-navy text-white" : "bg-white text-muted"}`}>{isDone ? "✓" : t.week}</span>
-                  <span className="flex-1">{t.title}</span>
+                  <span className="flex-1">
+                    {t.title}
+                    {isDone && (rating.has(t.week)
+                      ? <span className="mt-0.5 flex items-center gap-1.5"><Stars value={rating.get(t.week)!} size={15} /><span className="text-xs font-semibold">{rating.get(t.week)}/5</span></span>
+                      : <span className="mt-0.5 block text-xs text-muted">Waiting for rating</span>)}
+                  </span>
                   <span className="text-xs text-muted">{statusLabel[s]}</span>
                 </li>
               );

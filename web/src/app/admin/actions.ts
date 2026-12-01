@@ -113,19 +113,34 @@ export async function finalizeApplication(f: FormData) {
 }
 
 // ---- Enrollees -----------------------------------------------------------
+const MILESTONE_LABEL: Record<string, string> = { not_started: "Not started", in_progress: "In progress", completed: "Completed" };
+
 export async function setMilestone(f: FormData) {
   const me = await requireRole("admin");
   const supabase = await createClient();
-  await supabase.from("enrollee_milestones")
-    .update({ status: str(f, "status"), updated_by: me.id, updated_at: new Date().toISOString() })
-    .eq("enrollee_id", str(f, "enrollee_id")).eq("week", Number(f.get("week")));
+  const enrolleeId = str(f, "enrollee_id");
+  const week = Number(f.get("week"));
+  const status = str(f, "status");
+  const done = status === "completed";
+  const rating = Number(f.get("rating"));
+  const back2 = (msg: string, ok = true) => redirect(`/admin/enrollees?open=${enrolleeId}&${ok ? "ok" : "err"}=${encodeURIComponent(msg)}`);
+  if (!(status in MILESTONE_LABEL)) back2("Unknown status", false);
+  // Every completed skill needs a 1 to 5 star rating
+  if (done && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) back2("Give the completed skill a star rating from 1 to 5", false);
+
+  const base = { status, updated_by: me.id, updated_at: new Date().toISOString() };
+  // A rating only exists while completed, so any other status clears it
+  let { error } = await supabase.from("enrollee_milestones").update({ ...base, rating: done ? rating : null }).eq("enrollee_id", enrolleeId).eq("week", week);
+  if (error && /rating/i.test(error.message)) {
+    // The rating column is not added yet (supabase/add-milestone-ratings.sql): save the status alone
+    ({ error } = await supabase.from("enrollee_milestones").update(base).eq("enrollee_id", enrolleeId).eq("week", week));
+    if (!error && done) back2("Saved, but the star rating could not be stored yet: run the database update (add-milestone-ratings.sql) first", false);
+  }
   revalidatePath("/admin/enrollees");
-  redirect(`/admin/enrollees?open=${str(f, "enrollee_id")}`);
+  revalidatePath("/profile");
+  back2(error ? error.message : done ? `Week ${week} completed with ${rating} star${rating === 1 ? "" : "s"}` : "Milestone updated", !error);
 }
 
-const MILESTONE_LABEL: Record<string, string> = { not_started: "Not started", in_progress: "In progress", completed: "Completed" };
-
-// One change for a whole category: every IT student, every Non-IT student, or everyone.
 export async function setTrackMilestone(f: FormData) {
   const me = await requireRole("admin");
   const scope = str(f, "scope");
@@ -136,12 +151,19 @@ export async function setTrackMilestone(f: FormData) {
     back("/admin/enrollees", "Choose a category, a week and a status", false);
   }
   const supabase = await createClient();
-  let q = supabase.from("enrollee_milestones")
-    .update({ status, updated_by: me.id, updated_at: new Date().toISOString() })
-    .select("enrollee_id");
-  q = earlier ? q.lte("week", week) : q.eq("week", week);
-  if (scope !== "all") q = q.eq("track_id", scope);
-  const { data, error } = await q;
+  // Stars belong to completed skills only, so any other status clears them (completed keeps stars already given)
+  const payload = { status, updated_by: me.id, updated_at: new Date().toISOString(), ...(status === "completed" ? {} : { rating: null }) };
+  const build = (p: Record<string, unknown>) => {
+    let q = supabase.from("enrollee_milestones").update(p).select("enrollee_id");
+    q = earlier ? q.lte("week", week) : q.eq("week", week);
+    if (scope !== "all") q = q.eq("track_id", scope);
+    return q;
+  };
+  let { data, error } = await build(payload);
+  if (error && /rating/i.test(error.message)) {
+    // Rating column not added yet: change the status alone
+    ({ data, error } = await build({ status, updated_by: me.id, updated_at: payload.updated_at }));
+  }
   if (error) back("/admin/enrollees", error.message, false);
   revalidatePath("/admin/enrollees");
   revalidatePath("/profile");

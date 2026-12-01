@@ -175,3 +175,12 @@
 - [x] The home page curriculum, week counts, student profile, resume, exports and the skills offered when posting jobs all read the milestones from the database.
 - [ ] **Run `supabase/add-milestone-editor.sql` once** in the Supabase SQL Editor (allows more than 12 weeks, makes progress follow changes, adds the add / move / remove functions).
 - [ ] A few fixed sentences still say "12-week" (website description, email text). Change them if the number of weeks changes.
+
+## Star ratings for completed skills (done)
+- [x] When an admin marks a student's milestone **Completed**, a star rating from 1 to 5 is required (Admin -> Enrollees -> Milestones). Any other status clears the stars.
+- [x] Students see their average rating (large, on their profile) and the stars of each completed skill. Skills without a rating yet show "Waiting for rating".
+- [x] Companies see the average stars next to each applicant, plus a "Skill ratings by module" list. The student resume lists each module with its stars and the average.
+- [x] Excel exports have "Average star rating" and "Rated skills" columns (enrollees, company applicants).
+- [x] Admin enrollee list shows the average stars and flags "N completed need a rating".
+- [ ] **Run `supabase/add-milestone-ratings.sql` once** in the Supabase SQL Editor (adds the rating column and lets companies read their applicants' ratings). Until then, milestones save without stars.
+- Note: the category-wide "set a milestone" box changes the status only. Stars are given per student.

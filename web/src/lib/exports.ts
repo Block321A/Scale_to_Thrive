@@ -1,3 +1,4 @@
+import { averageRating, type RatedMilestone } from "@/lib/ratings";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SheetSpec } from "@/lib/xlsx";
 
@@ -48,19 +49,21 @@ export async function applicationsSheet(supabase: SupabaseClient, f: { track?: s
 export async function enrolleesSheet(supabase: SupabaseClient, track = ""): Promise<SheetSpec> {
   let q = supabase
     .from("enrollees")
-    .select("id, track_id, college, city_state, date_of_birth, gender, career_goal, github_url, details, created_at, profiles(full_name, email, phone), enrollee_milestones(status)")
+    .select("id, track_id, college, city_state, date_of_birth, gender, career_goal, github_url, details, created_at, profiles(full_name, email, phone), enrollee_milestones(*)")
     .order("created_at", { ascending: false });
   if (track) q = q.eq("track_id", track);
   const { data } = await q;
   const rows = ((data ?? []) as unknown as Row[]).map((e) => {
     const p = (e.profiles ?? {}) as Record<string, string | null>;
-    const ms = (e.enrollee_milestones ?? []) as { status: string }[];
+    const ms = (e.enrollee_milestones ?? []) as unknown as RatedMilestone[];
+    const avg = averageRating(ms);
     const det = (e.details ?? {}) as Record<string, string | null>;
     return {
       name: p.full_name ?? "", email: p.email ?? "", phone: p.phone ?? "", track: trackName(e.track_id as string),
       college: e.college, level: det.education_level ?? "", branch: det.branch ?? "", passout: det.passout_year ?? "",
       eduStatus: det.education_status === "completed" ? "Completed" : det.education_status === "studying" ? "Studying" : "", city: e.city_state ?? "", dob: d(e.date_of_birth as string), gender: e.gender ?? "",
       goal: e.career_goal ?? "", github: e.github_url ?? "", done: `${ms.filter((m) => m.status === "completed").length} of ${ms.length || 12}`,
+      rating: avg ? avg.average : "", rated: avg ? avg.count : 0,
       joined: d(e.created_at as string),
     };
   });
@@ -73,7 +76,7 @@ export async function enrolleesSheet(supabase: SupabaseClient, track = ""): Prom
       { header: "Education status", key: "eduStatus", width: 14 }, { header: "Year of passing out", key: "passout", width: 14 },
       { header: "City / state", key: "city" }, { header: "Date of birth", key: "dob", width: 14 }, { header: "Gender", key: "gender", width: 12 },
       { header: "Career goal", key: "goal", width: 36 }, { header: "GitHub", key: "github" },
-      { header: "Milestones completed", key: "done", width: 20 }, { header: "Joined on", key: "joined" },
+      { header: "Milestones completed", key: "done", width: 20 }, { header: "Average star rating (1-5)", key: "rating", width: 22 }, { header: "Rated skills", key: "rated", width: 12 }, { header: "Joined on", key: "joined" },
     ],
     rows,
   };
@@ -171,18 +174,20 @@ export async function jobsSheets(supabase: SupabaseClient): Promise<SheetSpec[]>
 export async function companyApplicantsSheet(supabase: SupabaseClient, companyId: string, track = ""): Promise<SheetSpec> {
   const { data } = await supabase
     .from("job_applications")
-    .select("stage, note, created_at, jobs(title, company_id), enrollees(track_id, college, city_state, career_goal, github_url, profiles(full_name, email, phone))")
+    .select("stage, note, created_at, jobs(title, company_id), enrollees(track_id, college, city_state, career_goal, github_url, profiles(full_name, email, phone), enrollee_milestones(*))")
     .order("created_at", { ascending: false });
   const rows = ((data ?? []) as unknown as Row[])
     .filter((a) => ((a.jobs ?? {}) as { company_id?: string }).company_id === companyId)
     .filter((a) => !track || ((a.enrollees ?? {}) as { track_id?: string }).track_id === track)
     .map((a) => {
-      const e = (a.enrollees ?? {}) as { track_id?: string; college?: string; city_state?: string; career_goal?: string; github_url?: string; profiles?: Record<string, string | null> };
+      const e = (a.enrollees ?? {}) as { track_id?: string; college?: string; city_state?: string; career_goal?: string; github_url?: string; profiles?: Record<string, string | null>; enrollee_milestones?: RatedMilestone[] };
       const p = e.profiles ?? {};
+      const avg = averageRating(e.enrollee_milestones ?? []);
       return {
         applied: d(a.created_at as string), job: ((a.jobs ?? {}) as { title?: string }).title ?? "", name: p.full_name ?? "", email: p.email ?? "",
         phone: p.phone ?? "", track: trackName(e.track_id), college: e.college ?? "", city: e.city_state ?? "", goal: e.career_goal ?? "",
         github: e.github_url ?? "", stage: a.stage, note: a.note ?? "",
+        rating: avg ? avg.average : "", rated: avg ? avg.count : 0,
       };
     });
   return {
@@ -191,7 +196,8 @@ export async function companyApplicantsSheet(supabase: SupabaseClient, companyId
       { header: "Applied on", key: "applied" }, { header: "Job", key: "job", width: 32 }, { header: "Applicant", key: "name" },
       { header: "Email", key: "email" }, { header: "Phone", key: "phone", width: 16 }, { header: "Track", key: "track", width: 10 },
       { header: "College", key: "college" }, { header: "City / state", key: "city" }, { header: "Career goal", key: "goal", width: 36 },
-      { header: "GitHub", key: "github" }, { header: "Stage", key: "stage", width: 12 }, { header: "Note from applicant", key: "note", width: 36 },
+      { header: "GitHub", key: "github" }, { header: "Average star rating (1-5)", key: "rating", width: 22 }, { header: "Rated skills", key: "rated", width: 12 },
+      { header: "Stage", key: "stage", width: 12 }, { header: "Note from applicant", key: "note", width: 36 },
     ],
     rows,
   };

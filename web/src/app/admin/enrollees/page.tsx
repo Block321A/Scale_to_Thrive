@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import Notice from "@/components/Notice";
-import { setMilestone, setTrackMilestone, resendLink } from "../actions";
+import { setTrackMilestone, resendLink } from "../actions";
+import MilestoneRow from "@/components/MilestoneRow";
+import Stars from "@/components/Stars";
+import { averageRating, unratedCompleted } from "@/lib/ratings";
 import ConfirmButton from "@/components/ConfirmButton";
 import { btn, btnGhost, field, card, th, td, table, thead, tbody, tr } from "@/lib/ui";
 
@@ -10,7 +13,7 @@ export default async function Enrollees({ searchParams }: PageProps<"/admin/enro
   const supabase = await createClient();
   const { data: enrollees } = await supabase
     .from("enrollees")
-    .select("id, track_id, college, profiles(full_name, email), enrollee_milestones(week, status)")
+    .select("id, track_id, college, profiles(full_name, email), enrollee_milestones(*)")
     .order("created_at", { ascending: false });
   const { data: titles } = await supabase.from("track_milestones").select("track_id, week, title").order("week");
 
@@ -64,13 +67,19 @@ export default async function Enrollees({ searchParams }: PageProps<"/admin/enro
           <tbody className={tbody}>
             {(enrollees ?? []).map((e) => {
               const p = e.profiles as unknown as { full_name: string | null; email: string } | null;
-              const ms = (e.enrollee_milestones ?? []) as { week: number; status: string }[];
+              const ms = (e.enrollee_milestones ?? []) as { week: number; status: string; rating?: number | null }[];
+              const avg = averageRating(ms);
+              const needRating = unratedCompleted(ms);
               const done = ms.filter((m) => m.status === "completed").length;
               return (
                 <tr key={e.id} className={tr}>
                   <td className={td}><p className="font-medium">{p?.full_name}</p><p className="text-muted">{p?.email}</p><p className="text-muted">{e.college}</p></td>
                   <td className={td} data-label="Track">{e.track_id === "it" ? "IT" : "Non-IT"}</td>
-                  <td className={td} data-label="Progress">{done} of {ms.length || 12} completed</td>
+                  <td className={td} data-label="Progress">
+                    {done} of {ms.length || 12} completed
+                    {avg && <span className="mt-1 flex items-center gap-1.5"><Stars value={avg.average} size={15} /><strong className="text-sm">{avg.average.toFixed(1)}</strong><span className="text-xs text-muted">({avg.count} rated)</span></span>}
+                    {needRating > 0 && <span className="mt-1 inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">{needRating} completed need{needRating === 1 ? "s" : ""} a rating</span>}
+                  </td>
                   <td className={td}>
                     <div className="flex flex-wrap gap-2">
                       <a href={`?open=${e.id}`} className={btnGhost}>Milestones</a>
@@ -79,17 +88,8 @@ export default async function Enrollees({ searchParams }: PageProps<"/admin/enro
                     {open === e.id && (
                       <div className="mt-3 space-y-2">
                         {(titles ?? []).filter((t) => t.track_id === e.track_id).map((t) => {
-                          const cur = ms.find((m) => m.week === t.week)?.status ?? "not_started";
-                          return (
-                            <form key={t.week} action={setMilestone} className="flex flex-wrap items-center gap-2">
-                              <input type="hidden" name="enrollee_id" value={e.id} /><input type="hidden" name="week" value={t.week} />
-                              <span className="w-full text-xs sm:w-56">Week {t.week}: {t.title}</span>
-                              <select name="status" defaultValue={cur} className={field + " sm:w-36"}>
-                                <option value="not_started">Not started</option><option value="in_progress">In progress</option><option value="completed">Completed</option>
-                              </select>
-                              <button className={btn}>Set</button>
-                            </form>
-                          );
+                          const cur = ms.find((m) => m.week === t.week);
+                          return <MilestoneRow key={t.week} enrolleeId={e.id} week={t.week} title={t.title} status={cur?.status ?? "not_started"} rating={cur?.rating ?? null} />;
                         })}
                       </div>
                     )}

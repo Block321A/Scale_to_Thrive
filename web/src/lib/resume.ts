@@ -14,6 +14,7 @@ export type ResumeInput = {
   github: string | null;
   details: Record<string, string | null>; // answers from the workshop application
   completedWeeks: number[];                // week numbers marked completed
+  ratings?: Record<number, number>;        // star rating (1 to 5) of each completed week
   weeks?: { week: number; title: string }[]; // the category's current milestones (falls back to the built-in list)
 };
 
@@ -69,11 +70,15 @@ export function buildResume(i: ResumeInput): Resume {
 
   const all = i.weeks?.length ? i.weeks : t.weeks;
   const total = all.length;
-  const done = all.filter((w) => i.completedWeeks.includes(w.week)).map((w) => w.title);
+  const doneWeeks = all.filter((w) => i.completedWeeks.includes(w.week));
+  const done = doneWeeks.map((w) => w.title);
+  const rated = doneWeeks.filter((w) => i.ratings?.[w.week]);
+  const avgStars = rated.length ? Math.round((rated.reduce((n, w) => n + (i.ratings?.[w.week] ?? 0), 0) / rated.length) * 10) / 10 : null;
   const training = [
     `Scale to Thrive ${it ? "IT Skills Development Program" : "Advanced Excel and Corporate Readiness Program"}. ${total}-week hybrid program, ${t.hours} guided hours.`,
     `Progress: ${done.length} of ${total} weekly modules completed${done.length ? "" : " (in progress)"}.`,
-    ...(done.length ? [`Modules completed: ${done.join(", ")}.`] : []),
+    ...(done.length ? [`Modules completed: ${doneWeeks.map((w) => (i.ratings?.[w.week] ? `${w.title} (${i.ratings[w.week]}/5)` : w.title)).join(", ")}.`] : []),
+    ...(avgStars ? [`Trainer skill rating: ${avgStars} out of 5 across ${rated.length} completed module${rated.length === 1 ? "" : "s"}.`] : []),
   ];
 
   const github = (i.github ?? i.details.github_url ?? "").trim();

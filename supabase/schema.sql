@@ -154,9 +154,11 @@ create table public.enrollee_milestones (
   track_id     text not null,
   week         int  not null,
   status       public.milestone_status not null default 'not_started',
+  rating       smallint check (rating between 1 and 5),   -- star rating, only on a completed milestone
   updated_by   uuid references public.profiles(id),
   updated_at   timestamptz not null default now(),
   primary key (enrollee_id, week),
+  constraint rating_only_when_completed check (rating is null or status = 'completed'),
   foreign key (track_id, week) references public.track_milestones (track_id, week) on update cascade on delete cascade
 );
 
@@ -370,6 +372,8 @@ create policy "admin writes enrollees" on public.enrollees for all to authentica
 create policy "own milestones" on public.enrollee_milestones for select to authenticated using (enrollee_id = auth.uid());
 create policy "admin writes milestones rows" on public.enrollee_milestones for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
+create policy "company reads applicant milestones" on public.enrollee_milestones for select to authenticated
+  using (public.company_can_view_enrollee(enrollee_id));
 
 -- Companies: signed-in users see company name/logo; admins manage; a company edits itself
 create policy "signed in reads companies" on public.companies for select to authenticated using (true);
